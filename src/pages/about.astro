@@ -43,7 +43,8 @@ import { withBase } from '../utils/paths';
     <h1 class="text-2xl font-bold">{siteConfig.author}</h1>
     <p class="mt-1 text-sm">{siteConfig.tagline}</p>
     <p class="mt-1 text-xs">
-      Email: {siteConfig.links.email} | GitHub: {siteConfig.links.github}
+      Email: {siteConfig.links.email}
+      {siteConfig.links.github && ` | GitHub: ${siteConfig.links.github}`}
     </p>
   </header>
 

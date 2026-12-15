@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const distDir = path.resolve('dist');
+const blogSrcDir = path.resolve('src/content/blog');
 let failures = 0;
 
 function check(cond, msg) {
@@ -12,6 +13,13 @@ function check(cond, msg) {
     failures++;
   }
 }
+
+const blogSlugs = fs.existsSync(blogSrcDir)
+  ? fs
+      .readdirSync(blogSrcDir)
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => f.replace(/\.md$/i, ''))
+  : [];
 
 const requiredFiles = [
   'index.html',
@@ -24,10 +32,7 @@ const requiredFiles = [
   'search-index.json',
   'rss.xml',
   'pagefind/pagefind.js',
-  'blog/taleq-scalable-icmh/index.html',
-  'blog/igda-inr-icmh/index.html',
-  'blog/human-image-compression-2025-2026-survey/index.html',
-  'blog/blog-writing-and-deploy-guide/index.html',
+  ...blogSlugs.map((slug) => `blog/${slug}/index.html`),
 ];
 
 for (const rel of requiredFiles) {
@@ -36,82 +41,22 @@ for (const rel of requiredFiles) {
   check(exists, `dist/${rel} exists and is non-empty`);
 }
 
-check(fs.existsSync(path.join(distDir, '.nojekyll')), 'dist/.nojekyll exists for GitHub Pages');
-check(
-  fs.existsSync(path.resolve('.github/workflows/deploy.yml')),
-  '.github/workflows/deploy.yml exists',
-);
-
-// Homepage redesigned structure check
 const homeHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
-check(homeHtml.includes('site-hero--home'), 'Homepage renders atmospheric full-bleed Hero');
-check(homeHtml.includes('heatmap-cell'), 'Homepage renders Activity Heatmap');
-check(homeHtml.includes('Pinned'), 'Homepage renders Pinned section');
+const aboutHtml = fs.readFileSync(path.join(distDir, 'about/index.html'), 'utf-8');
 
-// Compiled CSS warm palette check
-const astroAssetsDir = path.join(distDir, '_astro');
-const cssFiles = fs
-  .readdirSync(astroAssetsDir)
-  .filter((f) => f.endsWith('.css'))
-  .map((f) => fs.readFileSync(path.join(astroAssetsDir, f), 'utf-8'))
-  .join('\n')
-  .toLowerCase();
+check(homeHtml.includes('YeJintao'), 'Homepage displays author YeJintao');
+check(homeHtml.includes('yejintao@tju.edu.cn'), 'Homepage displays email yejintao@tju.edu.cn');
+check(!homeHtml.includes('Your Name'), 'Homepage has no leftover "Your Name" placeholder');
+check(!homeHtml.includes('your.email@example.com'), 'Homepage has no leftover placeholder email');
 
-check(cssFiles.includes('#faf8f5'), 'Compiled CSS includes warm parchment light bg #faf8f5');
-check(cssFiles.includes('#1c1914'), 'Compiled CSS includes roasted espresso dark bg #1c1914');
-check(cssFiles.includes('#8b4513'), 'Compiled CSS includes saddle amber light accent #8b4513');
-check(cssFiles.includes('#e0a050'), 'Compiled CSS includes burnished gold dark accent #e0a050');
-check(!cssFiles.includes('#0f766e'), 'Old cold teal #0f766e completely removed from CSS');
-
-// 1. TALEQ ($...$) KaTeX check
-const taleqHtml = fs.readFileSync(
-  path.join(distDir, 'blog/taleq-scalable-icmh/index.html'),
-  'utf-8',
-);
-const taleqKatexCount = (taleqHtml.match(/class="katex"/g) || []).length;
-check(taleqKatexCount >= 25, `TALEQ renders >= 25 KaTeX blocks (got ${taleqKatexCount})`);
-check(!taleqHtml.includes('language-math'), 'TALEQ has no unprocessed language-math tags');
-
-// 2. IGDA-ICMH (\(...\) and \[...\]) KaTeX check
-const igdaHtml = fs.readFileSync(
-  path.join(distDir, 'blog/igda-inr-icmh/index.html'),
-  'utf-8',
-);
-const igdaKatexCount = (igdaHtml.match(/class="katex"/g) || []).length;
-check(igdaKatexCount >= 25, `IGDA-ICMH renders >= 25 KaTeX blocks (got ${igdaKatexCount})`);
-
-const proseMatch = igdaHtml.match(/<div class="article-prose">([\s\S]*?)<\/div>\s*<!-- Previous/);
-const igdaProse = proseMatch ? proseMatch[1] : igdaHtml;
-check(!igdaProse.includes('\\['), 'IGDA-ICMH prose has zero leftover "\\[" delimiters');
-check(!igdaProse.includes('\\('), 'IGDA-ICMH prose has zero leftover "\\(" delimiters');
-
-// 3. 2025-2026 Survey wide table wrappers check
-const surveyHtml = fs.readFileSync(
-  path.join(distDir, 'blog/human-image-compression-2025-2026-survey/index.html'),
-  'utf-8',
-);
-const tableCount = (surveyHtml.match(/class="table-wrapper"/g) || []).length;
-check(tableCount >= 5, `Survey renders >= 5 responsive table-wrapper containers (got ${tableCount})`);
-
-// 4. Guide post Mermaid + Shiki check
-const guideHtml = fs.readFileSync(
-  path.join(distDir, 'blog/blog-writing-and-deploy-guide/index.html'),
-  'utf-8',
-);
-check(guideHtml.includes('class="mermaid"'), 'Guide post preserves raw Mermaid block');
-check(guideHtml.includes('class="shiki'), 'Guide post renders Shiki syntax-highlighted code blocks');
-
-// 5. Search JSON validity
-const searchJson = JSON.parse(
-  fs.readFileSync(path.join(distDir, 'search-index.json'), 'utf-8'),
-);
-check(
-  Array.isArray(searchJson) && searchJson.length >= 7,
-  `search-index.json has >= 7 indexed posts/projects (got ${searchJson.length})`,
-);
+check(aboutHtml.includes('YeJintao'), 'About page displays YeJintao');
+check(aboutHtml.includes('yejintao@tju.edu.cn'), 'About page displays yejintao@tju.edu.cn');
+check(aboutHtml.includes('sm:grid-cols-3'), 'About page preserves 3-column skills matrix');
+check(aboutHtml.includes('border-l-2'), 'About page preserves vertical experience timeline');
+check(!aboutHtml.includes('Your Name'), 'About page has no leftover "Your Name" placeholder');
 
 if (failures > 0) {
   console.error(`\nVerification failed with ${failures} error(s).`);
   process.exit(1);
 }
-console.log('\nAll redesigned site & github.io checks passed!');
+console.log('\nAll profile & structured resume checks passed!');

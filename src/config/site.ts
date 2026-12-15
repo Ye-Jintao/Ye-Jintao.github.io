@@ -31,10 +31,12 @@ export interface SiteConfig {
   title: string;
   /** 你的姓名或常用技术昵称 */
   author: string;
-  /** 导航栏左上角短标识（2~4 字符） */
+  /** 导航栏左上角短标识 */
   brandShort: string;
-  /** 网站主标题（显示在导航栏旁与首页 Hero 居中大标题） */
+  /** 导航栏副标题 */
   brandTitle: string;
+  /** 首页 Hero 居中大标题 */
+  heroTitle: string;
   /** 首页 Hero 中文副标题 */
   heroSubtitle: string;
   /** 首页 Hero 下方的短定位语 */
@@ -45,7 +47,7 @@ export interface SiteConfig {
   avatarText: string;
   /** 一句话研究/求职方向定位 */
   tagline: string;
-  /** 首页个人简介（建议 2~3 句，突出研究方向与工程能力） */
+  /** 首页与简历页个人简介 */
   bio: string;
   /** SEO 默认站点描述 */
   description: string;
@@ -61,45 +63,49 @@ export interface SiteConfig {
     scholar: string;
     resumePdf: string;
   };
-  /** 教育背景 */
+  /** 教育背景卡片数据 */
   education: EducationItem[];
-  /** 科研 / 项目 / 实习经历时间线 */
+  /** 科研 / 项目 / 实习经历时间线数据 */
   experience: ExperienceItem[];
-  /** 技能栈分组 */
+  /** 三栏技术栈矩阵数据 */
   skills: SkillGroup[];
-  /** 代表论文 / 竞赛与荣誉 */
+  /** 代表论文 / 竞赛与荣誉数据 */
   publicationsAndAwards: PublicationAwardItem[];
 }
 
 /**
- * 统一站点与个人简历配置中心
- * 后续只需修改此文件，首页名片、导航栏、页脚与「简历·关于」页会自动同步更新。
+ * 统一站点与结构化在线简历数据中心
+ * 后续修改姓名、联系方式或简历卡片里的文字时，只需改此文件中的中文内容并 git push，
+ * 无需修改任何 HTML / CSS 页面布局代码。
  */
 export const siteConfig: SiteConfig = {
-  title: 'Notes & Works | 计算机视觉 · 神经图像压缩个人主页',
-  author: 'Your Name',
-  brandShort: 'YN',
+  title: 'YeJintao | 计算机视觉 · 神经图像压缩个人主页',
+  author: 'YeJintao',
+  brandShort: 'YeJintao',
   brandTitle: 'Notes & Works',
+  heroTitle: 'YeJintao',
   heroSubtitle: '视觉 · 编码 · 求索',
-  editorialIntro: 'Computer Vision · Image Compression · Systems — notes & code that outlast the noise.',
+  editorialIntro:
+    'Computer Vision · Image Compression · Systems — notes & code that outlast the noise.',
   editorialQuote: '"What I cannot create, I do not understand." — Richard Feynman',
-  avatarText: 'YN',
+  avatarText: 'YJ',
   tagline: '计算机视觉与神经图像压缩（ICMH）算法研发 · 技术笔记与开源项目',
   bio: '专注于面向人机协同视觉的神经图像压缩（ICMH）、可扩展量化与轻量化模型适配，同时关注工程可复现性与高效算法评测工具链。这里记录我的开源项目、顶会论文深度精读与科研实践复盘。',
-  description: '个人技术博客、代表项目作品集与在线简历，涵盖人机视觉图像压缩、计算机视觉算法研究与工程实践。',
+  description:
+    'YeJintao 的个人技术博客、代表项目作品集与在线简历，涵盖人机视觉图像压缩、计算机视觉算法研究与工程实践。',
   jobStatus: {
     enabled: true,
-    text: '正在关注 2027 计算机视觉 / 多媒体算法研发岗位（可在 src/config/site.ts 自定义）',
+    text: '正在关注 2027 计算机视觉 / 多媒体算法研发岗位',
   },
   links: {
-    github: 'https://github.com/your-username',
-    email: 'your.email@example.com',
-    scholar: 'https://scholar.google.com',
+    github: 'https://github.com/Ye-Jintao',
+    email: 'yejintao@tju.edu.cn',
+    scholar: '', // 填入你的 Google Scholar 链接后会自动显示
     resumePdf: '/resume.pdf',
   },
   education: [
     {
-      school: 'XX 大学（示例，请在 src/config/site.ts 替换为真实院校）',
+      school: 'XX 大学（示例，可在 src/config/site.ts 替换为真实院校）',
       degree: '计算机科学与技术 / 电子信息 · 硕士（在读）',
       period: '2024.09 — 2027.06',
       details: '研究方向：面向人机视觉的神经图像压缩（ICMH）、分层可扩展编码与多任务视觉表征。',
@@ -137,11 +143,23 @@ export const siteConfig: SiteConfig = {
   skills: [
     {
       category: '视觉算法与深度学习',
-      items: ['PyTorch', '神经图像压缩 (LIC / ICMH)', '目标检测与实例分割 (Detectron2 / MMDetection)', '参数高效微调 (LoRA / Adapter)', '扩散模型与感知优化'],
+      items: [
+        'PyTorch',
+        '神经图像压缩 (LIC / ICMH)',
+        '目标检测与实例分割 (Detectron2 / MMDetection)',
+        '参数高效微调 (LoRA / Adapter)',
+        '扩散模型与感知优化',
+      ],
     },
     {
       category: '图像编解码与多媒体',
-      items: ['CompressAI', '熵编码与上下文建模', 'VVC / VTM 锚点对比', 'BD-rate / PSNR / MS-SSIM / LPIPS', 'INR (COOL-CHIC)'],
+      items: [
+        'CompressAI',
+        '熵编码与上下文建模',
+        'VVC / VTM 锚点对比',
+        'BD-rate / PSNR / MS-SSIM / LPIPS',
+        'INR (COOL-CHIC)',
+      ],
     },
     {
       category: '编程语言与工程工具',

@@ -11,7 +11,7 @@ metrics:
   - "纯静态零服务器成本，支持打印导出简历"
 stack: ["Astro 5", "TypeScript", "Tailwind CSS", "Unified / KaTeX", "Pagefind"]
 links:
-  github: "https://github.com/your-username/personal-site"
+  github: "https://github.com/Ye-Jintao/Ye-Jintao.github.io"
 ---
 
 ## 设计初衷

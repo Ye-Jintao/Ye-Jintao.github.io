@@ -47,7 +47,7 @@ const activeDays = Array.from(dateCounts.keys()).length;
   <HeroBanner
     slot="hero"
     size="home"
-    title={siteConfig.brandTitle}
+    title={siteConfig.heroTitle || siteConfig.author}
     subtitle={siteConfig.heroSubtitle}
     tagline={siteConfig.tagline}
   >
