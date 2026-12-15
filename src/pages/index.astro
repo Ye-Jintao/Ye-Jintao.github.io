@@ -52,10 +52,7 @@ const activeDays = Array.from(dateCounts.keys()).length;
     tagline={siteConfig.tagline}
   >
     <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-      <a
-        href={withBase('/about')}
-        class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-4 py-1.5 text-xs font-medium text-[#faf8f5] backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#f0c98a] hover:bg-black/40"
-      >
+      <a href={withBase('/about')} class="hero-pill hero-pill--primary px-4 py-1.5">
         <span>在线简历 · CV</span>
         <span aria-hidden="true">→</span>
       </a>
@@ -65,7 +62,7 @@ const activeDays = Array.from(dateCounts.keys()).length;
             href={withBase(siteConfig.links.resumePdf)}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/20 px-3.5 py-1.5 text-xs text-[#faf8f5]/90 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#f0c98a] hover:text-[#faf8f5]"
+            class="hero-pill px-3.5 py-1.5"
           >
             <span>下载 PDF 简历</span>
           </a>
@@ -77,7 +74,7 @@ const activeDays = Array.from(dateCounts.keys()).length;
             href={siteConfig.links.github}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/20 px-3.5 py-1.5 text-xs text-[#faf8f5]/90 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#f0c98a] hover:text-[#faf8f5]"
+            class="hero-pill px-3.5 py-1.5"
           >
             <span>GitHub</span>
             <span aria-hidden="true">↗</span>
@@ -90,7 +87,7 @@ const activeDays = Array.from(dateCounts.keys()).length;
             type="button"
             id="copy-email-btn"
             data-email={siteConfig.links.email}
-            class="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/20 px-3.5 py-1.5 text-xs text-[#faf8f5]/90 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#f0c98a] hover:text-[#faf8f5]"
+            class="hero-pill px-3.5 py-1.5"
           >
             <span id="copy-email-label">复制邮箱</span>
           </button>

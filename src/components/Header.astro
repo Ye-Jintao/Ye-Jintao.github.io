@@ -25,31 +25,33 @@ const navItems = [
   class="sticky top-0 z-40 border-b border-border backdrop-blur-md"
   style="background-color: var(--bg-nav);"
 >
-  <div class="mx-auto flex h-14 max-w-[960px] items-center justify-between px-4 sm:px-6">
+  <div class="mx-auto flex h-14 max-w-[1040px] items-center justify-between px-5 sm:px-8">
     <!-- Left Sun Emblem + Brand -->
-    <a
-      href={withBase('/')}
-      class="group flex items-center gap-2 text-heading transition-colors hover:text-accent"
-    >
-      <svg
-        class="h-4 w-4 shrink-0 text-gold transition-transform duration-300 group-hover:rotate-45"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
+    <div class="flex flex-1 items-center">
+      <a
+        href={withBase('/')}
+        class="group flex items-center gap-2 text-heading transition-colors hover:text-accent"
       >
-        <circle cx="12" cy="12" r="4" fill="currentColor"></circle>
-        <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M19.07 4.93l-1.77 1.77M6.7 17.3l-1.77 1.77"></path>
-      </svg>
-      <span class="text-sm font-extrabold tracking-wide">{siteConfig.brandShort}</span>
-      <span class="hidden text-xs font-normal text-fg-secondary sm:inline">
-        {siteConfig.brandTitle}
-      </span>
-    </a>
+        <svg
+          class="h-4 w-4 shrink-0 text-gold transition-transform duration-300 group-hover:rotate-45"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <circle cx="12" cy="12" r="4" fill="currentColor"></circle>
+          <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M19.07 4.93l-1.77 1.77M6.7 17.3l-1.77 1.77"></path>
+        </svg>
+        <span class="text-sm font-extrabold tracking-wide">{siteConfig.brandShort}</span>
+        <span class="hidden text-xs font-normal text-fg-secondary sm:inline">
+          {siteConfig.brandTitle}
+        </span>
+      </a>
+    </div>
 
     <!-- Center Navigation -->
-    <nav aria-label="主导航" class="hidden items-center gap-0.5 md:flex">
+    <nav aria-label="主导航" class="hidden items-center gap-5 md:flex lg:gap-8">
       {
         navItems.map((item) => {
           const active = item.match(strippedPath);
@@ -57,7 +59,7 @@ const navItems = [
             <a
               href={withBase(item.href)}
               class:list={[
-                'rounded-md px-3 py-1.5 text-[14px] transition-colors',
+                'rounded-md px-4 py-1.5 text-[14.5px] transition-colors',
                 active
                   ? 'bg-accent-soft font-semibold text-accent'
                   : 'text-fg-secondary hover:bg-menu-hover hover:text-heading',
@@ -71,7 +73,7 @@ const navItems = [
     </nav>
 
     <!-- Right Tactile Square Action Buttons -->
-    <div class="flex items-center gap-2">
+    <div class="flex flex-1 items-center justify-end gap-2.5">
       <button
         type="button"
         id="open-search-btn"

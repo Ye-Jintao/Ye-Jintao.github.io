@@ -64,7 +64,20 @@ const homeHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
 const aboutHtml = fs.readFileSync(path.join(distDir, 'about/index.html'), 'utf-8');
 check(homeHtml.includes('YeJintao'), 'Homepage displays YeJintao');
 check(homeHtml.includes('yejintao@tju.edu.cn'), 'Homepage displays yejintao@tju.edu.cn');
+check(homeHtml.includes('lg:gap-8'), 'Navbar uses widened lg:gap-8 spacing');
+check(!homeHtml.includes('text-[#faf8f5]'), 'Homepage hero uses theme-adaptive pills (no hardcoded white text)');
+check(!aboutHtml.includes('text-[#faf8f5]'), 'About hero uses theme-adaptive pills');
 check(aboutHtml.includes('sm:grid-cols-3') && aboutHtml.includes('border-l-2'), 'About page preserves rich structured layout');
+
+const astroAssetsDir = path.join(distDir, '_astro');
+const cssFiles = fs
+  .readdirSync(astroAssetsDir)
+  .filter((f) => f.endsWith('.css'))
+  .map((f) => fs.readFileSync(path.join(astroAssetsDir, f), 'utf-8'))
+  .join('\n')
+  .toLowerCase();
+check(cssFiles.includes('#fdfcfa'), 'Compiled CSS includes lighter warm-white bg #fdfcfa');
+check(cssFiles.includes('.hero-pill'), 'Compiled CSS includes theme-adaptive .hero-pill styles');
 
 if (failures > 0) {
   console.error(`\nVerification failed with ${failures} error(s).`);

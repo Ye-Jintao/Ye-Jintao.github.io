@@ -22,17 +22,13 @@ import { withBase } from '../utils/paths';
             href={withBase(siteConfig.links.resumePdf)}
             target="_blank"
             rel="noopener noreferrer"
-            class="rounded-full border border-[#f0c98a]/60 bg-black/30 px-4 py-1.5 text-xs font-medium text-[#faf8f5] backdrop-blur-sm transition-colors hover:bg-black/45"
+            class="hero-pill hero-pill--primary px-4 py-1.5"
           >
             下载 PDF 简历
           </a>
         )
       }
-      <button
-        type="button"
-        id="print-cv-btn"
-        class="rounded-full border border-white/25 bg-black/20 px-4 py-1.5 text-xs text-[#faf8f5]/90 backdrop-blur-sm transition-colors hover:border-[#f0c98a] hover:text-[#faf8f5]"
-      >
+      <button type="button" id="print-cv-btn" class="hero-pill px-4 py-1.5">
         打印 / 导出本页
       </button>
     </div>
