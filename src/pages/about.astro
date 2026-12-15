@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroBanner from '../components/HeroBanner.astro';
+import { siteConfig } from '../config/site';
+import { withBase } from '../utils/paths';
+---
+
+<BaseLayout
+  title="关于 · 简历"
+  description={`${siteConfig.author} 的个人简历、教育背景、科研项目经历与技术栈。`}
+>
+  <HeroBanner
+    slot="hero"
+    size="page"
+    title="关于 · 简历"
+    subtitle={`${siteConfig.author} · ${siteConfig.tagline}`}
+  >
+    <div class="no-print mt-5 flex flex-wrap items-center justify-center gap-2.5">
+      {
+        siteConfig.links.resumePdf && (
+          <a
+            href={withBase(siteConfig.links.resumePdf)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-[#f0c98a]/60 bg-black/30 px-4 py-1.5 text-xs font-medium text-[#faf8f5] backdrop-blur-sm transition-colors hover:bg-black/45"
+          >
+            下载 PDF 简历
+          </a>
+        )
+      }
+      <button
+        type="button"
+        id="print-cv-btn"
+        class="rounded-full border border-white/25 bg-black/20 px-4 py-1.5 text-xs text-[#faf8f5]/90 backdrop-blur-sm transition-colors hover:border-[#f0c98a] hover:text-[#faf8f5]"
+      >
+        打印 / 导出本页
+      </button>
+    </div>
+  </HeroBanner>
+
+  <!-- Print-only clean CV header -->
+  <header class="print-only mb-6 hidden border-b border-border-strong pb-4">
+    <h1 class="text-2xl font-bold">{siteConfig.author}</h1>
+    <p class="mt-1 text-sm">{siteConfig.tagline}</p>
+    <p class="mt-1 text-xs">
+      Email: {siteConfig.links.email} | GitHub: {siteConfig.links.github}
+    </p>
+  </header>
+
+  <!-- Bio & Contact Card -->
+  <section class="mb-9 rounded-xl border border-border bg-surface p-6 shadow-[var(--shadow-soft)]">
+    <p class="font-serif text-[15px] leading-7 text-fg">{siteConfig.bio}</p>
+    <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 text-xs text-fg-secondary">
+      {
+        siteConfig.links.email && (
+          <a href={`mailto:${siteConfig.links.email}`} class="editorial-link">
+            Email: {siteConfig.links.email}
+          </a>
+        )
+      }
+      {
+        siteConfig.links.github && (
+          <a
+            href={siteConfig.links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="editorial-link"
+          >
+            GitHub ↗
+          </a>
+        )
+      }
+      {
+        siteConfig.links.scholar && (
+          <a
+            href={siteConfig.links.scholar}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="editorial-link"
+          >
+            Google Scholar ↗
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <div class="space-y-10">
+    <!-- Education -->
+    <section>
+      <h2 class="section-heading mb-4 text-lg">教育背景</h2>
+      <div class="space-y-4">
+        {
+          siteConfig.education.map((edu) => (
+            <div class="card-lift rounded-xl border border-border bg-surface p-5 shadow-[var(--shadow-soft)]">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="text-base font-semibold text-heading">{edu.school}</h3>
+                <span class="font-mono text-xs text-fg-secondary">{edu.period}</span>
+              </div>
+              <p class="mt-1 text-sm font-medium text-accent">{edu.degree}</p>
+              <p class="mt-2 text-sm leading-relaxed text-fg-secondary">{edu.details}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Research & Experience Timeline -->
+    <section>
+      <h2 class="section-heading mb-4 text-lg">科研与项目 / 实习经历</h2>
+      <div class="space-y-5 border-l-2 border-border-strong pl-5">
+        {
+          siteConfig.experience.map((exp) => (
+            <div class="card-lift relative rounded-xl border border-border bg-surface p-5 shadow-[var(--shadow-soft)]">
+              <span
+                class="absolute -left-[27px] top-6 h-2.5 w-2.5 rounded-full border-2 border-bg bg-accent"
+                aria-hidden="true"
+              />
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-semibold text-heading">{exp.role}</h3>
+                  <p class="text-sm text-fg-secondary">{exp.org}</p>
+                </div>
+                <span class="font-mono text-xs text-fg-secondary">{exp.period}</span>
+              </div>
+              <ul class="mt-3 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-fg-secondary">
+                {exp.highlights.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              <div class="mt-3.5 flex flex-wrap gap-1.5">
+                {exp.tags.map((tag) => (
+                  <span class="rounded border border-border bg-muted-bg px-2 py-0.5 font-mono text-[11px] text-fg-secondary">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Skills Matrix -->
+    <section>
+      <h2 class="section-heading mb-4 text-lg">核心技术栈</h2>
+      <div class="grid gap-4 sm:grid-cols-3">
+        {
+          siteConfig.skills.map((group) => (
+            <div class="card-lift rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-soft)]">
+              <h3 class="text-sm font-semibold text-heading">{group.category}</h3>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                {group.items.map((skill) => (
+                  <span class="rounded-md bg-muted-bg px-2 py-1 text-xs text-fg-secondary">
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Publications & Awards -->
+    <section>
+      <h2 class="section-heading mb-4 text-lg">研究成果与荣誉</h2>
+      <div class="divide-y divide-border rounded-xl border border-border bg-surface px-5 shadow-[var(--shadow-soft)]">
+        {
+          siteConfig.publicationsAndAwards.map((item) => (
+            <div class="py-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="text-sm font-semibold text-heading">
+                  {item.link ? (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="editorial-link"
+                    >
+                      {item.title} ↗
+                    </a>
+                  ) : (
+                    item.title
+                  )}
+                </h3>
+                <span class="font-mono text-xs text-fg-secondary">{item.year}</span>
+              </div>
+              <p class="mt-1 text-xs font-medium text-accent">{item.venue}</p>
+              {item.note && <p class="mt-1 text-xs text-fg-secondary">{item.note}</p>}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  document.getElementById('print-cv-btn')?.addEventListener('click', () => {
+    window.print();
+  });
+</script>

@@ -1,0 +1,219 @@
+---
+import { withBase } from '../utils/paths';
+
+const searchIndexUrl = withBase('/search-index.json');
+const pagefindJsUrl = withBase('/pagefind/pagefind.js');
+const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+---
+
+<div
+  id="search-modal"
+  data-index-url={searchIndexUrl}
+  data-pagefind-url={pagefindJsUrl}
+  data-base-url={baseUrl}
+  role="dialog"
+  aria-modal="true"
+  aria-label="全站搜索"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/55 p-4 pt-16 backdrop-blur-sm sm:pt-20"
+>
+  <div
+    class="w-full max-w-[640px] overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl"
+  >
+    <div class="flex items-center gap-3 border-b border-border px-4 py-3.5">
+      <svg
+        class="h-4 w-4 shrink-0 text-fg-secondary"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="搜索文章标题、公式关键词（如 TALEQ / LoRA / BD-rate）或项目..."
+        autocomplete="off"
+        class="w-full bg-transparent text-sm text-fg placeholder:text-fg-secondary focus:outline-none"
+      />
+      <button
+        type="button"
+        id="close-search-btn"
+        class="rounded border border-border-strong bg-muted-bg px-1.5 py-0.5 font-mono text-[11px] text-fg-secondary hover:text-heading"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div id="search-results" class="max-h-[60vh] overflow-y-auto p-2">
+      <p class="px-3 py-6 text-center text-xs text-fg-secondary">
+        输入关键词开始检索文章、论文笔记与项目作品
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface FallbackItem {
+    type: 'post' | 'project';
+    title: string;
+    url: string;
+    category: string;
+    tags: string[];
+    date: string;
+    summary: string;
+    contentSnippet: string;
+  }
+
+  const modal = document.getElementById('search-modal');
+  const openBtn = document.getElementById('open-search-btn');
+  const closeBtn = document.getElementById('close-search-btn');
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('search-results');
+  const basePrefix = modal?.dataset.baseUrl || '';
+
+  let pagefindApi: any = null;
+  let pagefindTried = false;
+  let fallbackData: FallbackItem[] | null = null;
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function resolveResultUrl(url: string): string {
+    if (!basePrefix || !url.startsWith('/')) return url;
+    if (url === basePrefix || url.startsWith(`${basePrefix}/`)) return url;
+    return `${basePrefix}${url}`;
+  }
+
+  async function ensureSearchReady() {
+    if (!pagefindTried && modal?.dataset.pagefindUrl) {
+      pagefindTried = true;
+      try {
+        const pf = await import(/* @vite-ignore */ modal.dataset.pagefindUrl);
+        await pf.init?.();
+        pagefindApi = pf;
+      } catch {
+        pagefindApi = null;
+      }
+    }
+
+    if (!fallbackData && modal?.dataset.indexUrl) {
+      try {
+        const res = await fetch(modal.dataset.indexUrl);
+        if (res.ok) fallbackData = await res.json();
+      } catch {
+        fallbackData = [];
+      }
+    }
+  }
+
+  function openModal() {
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    ensureSearchReady();
+    setTimeout(() => input?.focus(), 20);
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  openBtn?.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (modal?.classList.contains('hidden')) openModal();
+      else closeModal();
+    } else if (e.key === 'Escape' && !modal?.classList.contains('hidden')) {
+      closeModal();
+    }
+  });
+
+  let searchTimer: ReturnType<typeof setTimeout> | null = null;
+
+  input?.addEventListener('input', () => {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => runSearch(input.value.trim()), 120);
+  });
+
+  async function runSearch(query: string) {
+    if (!resultsEl) return;
+    if (!query) {
+      resultsEl.innerHTML =
+        '<p class="px-3 py-6 text-center text-xs text-fg-secondary">输入关键词开始检索文章、论文笔记与项目作品</p>';
+      return;
+    }
+
+    await ensureSearchReady();
+
+    if (pagefindApi) {
+      try {
+        const search = await pagefindApi.search(query);
+        const top = await Promise.all(search.results.slice(0, 8).map((r: any) => r.data()));
+        if (top.length > 0) {
+          resultsEl.innerHTML = top
+            .map((item: any) => {
+              const href = resolveResultUrl(item.url || '/');
+              return `
+              <a href="${escapeHtml(href)}" class="block rounded-lg px-3 py-2.5 transition-colors hover:bg-menu-hover">
+                <div class="text-sm font-medium text-heading">${escapeHtml(item.meta?.title || href)}</div>
+                <div class="mt-1 line-clamp-2 text-xs text-fg-secondary">${item.excerpt || ''}</div>
+              </a>`;
+            })
+            .join('');
+          return;
+        }
+      } catch {
+        // Fallback to local JSON index
+      }
+    }
+
+    const q = query.toLowerCase();
+    const matches = (fallbackData || [])
+      .filter((item) => {
+        const haystack = [
+          item.title,
+          item.category,
+          item.summary,
+          item.tags.join(' '),
+          item.contentSnippet,
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      })
+      .slice(0, 8);
+
+    if (matches.length === 0) {
+      resultsEl.innerHTML = `<p class="px-3 py-6 text-center text-xs text-fg-secondary">未找到与「${escapeHtml(query)}」相关的内容</p>`;
+      return;
+    }
+
+    resultsEl.innerHTML = matches
+      .map(
+        (item) => `
+        <a href="${escapeHtml(item.url)}" class="block rounded-lg px-3 py-2.5 transition-colors hover:bg-menu-hover">
+          <div class="flex items-center gap-2">
+            <span class="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent">${item.type === 'project' ? '项目' : escapeHtml(item.category)}</span>
+            <span class="text-sm font-medium text-heading">${escapeHtml(item.title)}</span>
+          </div>
+          <p class="mt-1 line-clamp-2 text-xs text-fg-secondary">${escapeHtml(item.summary)}</p>
+        </a>`,
+      )
+      .join('');
+  }
+</script>

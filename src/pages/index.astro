@@ -1,0 +1,401 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroBanner from '../components/HeroBanner.astro';
+import { siteConfig } from '../config/site';
+import { getAllPosts, getAllProjects } from '../utils/content';
+import { withBase } from '../utils/paths';
+
+const [allPosts, allProjects] = await Promise.all([getAllPosts(), getAllProjects()]);
+const pinnedPosts = allPosts.filter((p) => p.featured).slice(0, 4);
+const featuredProjects = allProjects.filter((p) => p.featured).slice(0, 3);
+const totalWords = allPosts.reduce((sum, p) => sum + p.wordCount, 0);
+
+// Build a 18-week x 7-day (126-day) activity heatmap anchored to the latest post date or today
+const dateCounts = new Map<string, number>();
+for (const post of allPosts) {
+  dateCounts.set(post.date, (dateCounts.get(post.date) || 0) + Math.max(1, Math.round(post.wordCount / 1800)));
+}
+
+const latestDateStr = allPosts[0]?.date || new Date().toISOString().slice(0, 10);
+const anchorDate = new Date(`${latestDateStr}T00:00:00Z`);
+const totalWeeks = 18;
+const totalDays = totalWeeks * 7;
+
+interface HeatmapDay {
+  date: string;
+  count: number;
+  level: number;
+}
+
+const heatmapWeeks: HeatmapDay[][] = [];
+for (let w = 0; w < totalWeeks; w++) {
+  const col: HeatmapDay[] = [];
+  for (let d = 0; d < 7; d++) {
+    const offset = totalDays - 1 - (w * 7 + d);
+    const dt = new Date(anchorDate.getTime() - offset * 86400000);
+    const iso = dt.toISOString().slice(0, 10);
+    const count = dateCounts.get(iso) || 0;
+    const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count <= 4 ? 3 : 4;
+    col.push({ date: iso, count, level });
+  }
+  heatmapWeeks.push(col);
+}
+const activeDays = Array.from(dateCounts.keys()).length;
+---
+
+<BaseLayout>
+  <HeroBanner
+    slot="hero"
+    size="home"
+    title={siteConfig.brandTitle}
+    subtitle={siteConfig.heroSubtitle}
+    tagline={siteConfig.tagline}
+  >
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+      <a
+        href={withBase('/about')}
+        class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-4 py-1.5 text-xs font-medium text-[#faf8f5] backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#f0c98a] hover:bg-black/40"
+      >
+        <span>在线简历 · CV</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      {
+        siteConfig.links.resumePdf && (
+          <a
+            href={withBase(siteConfig.links.resumePdf)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/20 px-3.5 py-1.5 text-xs text-[#faf8f5]/90 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#f0c98a] hover:text-[#faf8f5]"
+          >
+            <span>下载 PDF 简历</span>
+          </a>
+        )
+      }
+      {
+        siteConfig.links.github && (
+          <a
+            href={siteConfig.links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/20 px-3.5 py-1.5 text-xs text-[#faf8f5]/90 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#f0c98a] hover:text-[#faf8f5]"
+          >
+            <span>GitHub</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )
+      }
+      {
+        siteConfig.links.email && (
+          <button
+            type="button"
+            id="copy-email-btn"
+            data-email={siteConfig.links.email}
+            class="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/20 px-3.5 py-1.5 text-xs text-[#faf8f5]/90 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#f0c98a] hover:text-[#faf8f5]"
+          >
+            <span id="copy-email-label">复制邮箱</span>
+          </button>
+        )
+      }
+    </div>
+  </HeroBanner>
+
+  <!-- Editorial Intro & Quote -->
+  <section class="mb-10 pt-1">
+    <p class="font-serif text-[1.06rem] leading-relaxed tracking-wide text-fg-secondary">
+      {siteConfig.editorialIntro}
+    </p>
+    <div class="mx-auto my-5 h-[2px] w-[60px] bg-accent opacity-55"></div>
+    <p class="text-center font-serif text-[0.92rem] italic tracking-wide text-fg-secondary">
+      {siteConfig.editorialQuote}
+    </p>
+  </section>
+
+  <!-- Pinned Section -->
+  {
+    pinnedPosts.length > 0 && (
+      <section id="pinned-section" class="mb-9">
+        <div class="mb-3 flex items-center gap-2.5 border-b border-border-strong pb-2.5">
+          <h2 class="text-xl font-bold text-h2">Pinned</h2>
+          <span class="rounded-full border border-accent/65 px-2.5 py-0.5 text-[11px] font-medium text-accent">
+            置顶
+          </span>
+        </div>
+
+        <ul class="space-y-2.5 pt-1">
+          {pinnedPosts.map((post) => (
+            <li class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline sm:gap-4">
+              <div class="flex items-baseline gap-2.5 min-w-0">
+                <span class="shrink-0 font-bold text-accent" aria-hidden="true">
+                  •
+                </span>
+                <a
+                  href={withBase(`/blog/${post.slug}`)}
+                  class="editorial-link text-[15px] font-medium"
+                >
+                  {post.title}
+                </a>
+              </div>
+              <span class="shrink-0 pl-4 text-xs text-fg-secondary sm:pl-0">
+                {post.category} · {post.readingMinutes} min
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <!-- Two-Column Dashboard: Selected Projects + Activity Heatmap -->
+  <section class="my-9 grid gap-5 md:grid-cols-2">
+    <!-- Left Card: Selected Projects -->
+    <div
+      class="card-lift flex flex-col justify-between rounded-[10px] border border-border bg-surface p-5 shadow-[var(--shadow-soft)]"
+    >
+      <div>
+        <div class="mb-3.5 flex items-center justify-between border-b border-border pb-2.5">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-h2">Selected Projects</h2>
+            <span class="rounded-[3px] bg-accent/85 px-1.5 py-0.5 text-[10px] font-medium text-[var(--bg-body)]">
+              代表作
+            </span>
+          </div>
+          <a href={withBase('/projects')} class="text-xs text-fg-secondary hover:text-accent">
+            全部 →
+          </a>
+        </div>
+
+        <ul class="space-y-3">
+          {
+            featuredProjects.map((project) => (
+              <li class="group">
+                <div class="flex items-baseline justify-between gap-2">
+                  <div class="flex items-baseline gap-2 min-w-0">
+                    <span class="text-accent" aria-hidden="true">
+                      •
+                    </span>
+                    <a
+                      href={withBase(`/projects/${project.slug}`)}
+                      class="editorial-link truncate text-sm font-medium"
+                    >
+                      {project.title}
+                    </a>
+                  </div>
+                  <span class="shrink-0 font-mono text-[11px] text-fg-secondary">
+                    {project.period}
+                  </span>
+                </div>
+                {project.metrics[0] && (
+                  <p class="mt-1 pl-4 text-xs text-fg-secondary line-clamp-1">
+                    {project.metrics[0]}
+                  </p>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="mt-4 border-t border-border pt-3 text-right">
+        <a
+          href={withBase('/projects')}
+          class="text-xs font-medium text-link transition-colors hover:text-accent"
+        >
+          View all {allProjects.length} projects →
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Card: Activity Heatmap -->
+    <div
+      class="card-lift flex flex-col justify-between rounded-[10px] border border-border bg-surface p-5 shadow-[var(--shadow-soft)]"
+    >
+      <div>
+        <div class="mb-3.5 flex items-center justify-between border-b border-border pb-2.5">
+          <h2 class="text-base font-bold text-h2">Activity</h2>
+          <span class="font-mono text-[11px] text-fg-secondary">近 {totalWeeks} 周</span>
+        </div>
+
+        <div class="overflow-x-auto pb-1">
+          <div class="inline-flex gap-[3px]">
+            {
+              heatmapWeeks.map((week) => (
+                <div class="flex flex-col gap-[3px]">
+                  {week.map((day) => (
+                    <span
+                      class="heatmap-cell"
+                      data-level={String(day.level)}
+                      data-tip={
+                        day.count > 0
+                          ? `${day.date} · 活跃度 ${day.count}`
+                          : `${day.date} · 无更新`
+                      }
+                    />
+                  ))}
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-fg-secondary">
+          <span>Less</span>
+          <span class="heatmap-cell" data-level="0"></span>
+          <span class="heatmap-cell" data-level="1"></span>
+          <span class="heatmap-cell" data-level="2"></span>
+          <span class="heatmap-cell" data-level="3"></span>
+          <span class="heatmap-cell" data-level="4"></span>
+          <span>More</span>
+        </div>
+      </div>
+
+      <div
+        class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-fg-secondary"
+      >
+        <span>
+          <strong class="font-semibold text-accent">{allPosts.length}</strong> 篇文章
+        </span>
+        <span>
+          <strong class="font-semibold text-accent">{allProjects.length}</strong> 个项目
+        </span>
+        <span>
+          累计 <strong class="font-semibold text-accent">{(totalWords / 1000).toFixed(1)}k</strong> 字
+        </span>
+        <span>
+          活跃 <strong class="font-semibold text-accent">{activeDays}</strong> 天
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sortable Recent Posts -->
+  <section id="sortable-posts" class="mt-10">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border-strong pb-3">
+      <h2 class="text-xl font-bold text-h2">Recent Posts</h2>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="mr-1 text-fg-secondary">排序：</span>
+        <button
+          type="button"
+          data-sort-mode="date"
+          class="sort-btn rounded-md border border-accent bg-accent px-2.5 py-1 font-medium text-[var(--bg-body)] transition-colors"
+        >
+          最新发布 ↓
+        </button>
+        <button
+          type="button"
+          data-sort-mode="words"
+          class="sort-btn rounded-md border border-border-strong bg-surface px-2.5 py-1 text-fg-secondary transition-colors hover:bg-menu-hover hover:text-heading"
+        >
+          篇幅深度 ↓
+        </button>
+        <button
+          type="button"
+          data-sort-mode="title"
+          class="sort-btn rounded-md border border-border-strong bg-surface px-2.5 py-1 text-fg-secondary transition-colors hover:bg-menu-hover hover:text-heading"
+        >
+          标题 ↑
+        </button>
+      </div>
+    </div>
+
+    <ul id="recent-posts-list" class="divide-y divide-border">
+      {
+        allPosts.slice(0, 10).map((post) => (
+          <li
+            data-sort-item
+            data-date={post.date}
+            data-words={String(post.wordCount)}
+            data-title={post.title}
+            class="flex flex-col justify-between gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-4"
+          >
+            <div class="flex items-baseline gap-2.5 min-w-0">
+              <span class="shrink-0 font-bold text-accent" aria-hidden="true">
+                •
+              </span>
+              <a
+                href={withBase(`/blog/${post.slug}`)}
+                class="editorial-link text-[15px] font-medium"
+              >
+                {post.title}
+              </a>
+              <span class="hidden shrink-0 rounded bg-muted-bg px-1.5 py-0.5 text-[11px] text-fg-secondary md:inline">
+                {post.category}
+              </span>
+            </div>
+            <time
+              datetime={post.date}
+              class="shrink-0 pl-4 font-mono text-xs tabular-nums text-fg-secondary sm:pl-0"
+            >
+              {post.date.replace(/-/g, '/')}
+            </time>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-5 flex items-center justify-between text-sm">
+      <a href={withBase('/categories')} class="text-xs text-fg-secondary hover:text-accent">
+        按分类浏览 →
+      </a>
+      <a
+        href={withBase('/blog')}
+        class="font-medium text-link transition-colors hover:text-accent"
+      >
+        View all posts →
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Copy email button
+  const emailBtn = document.getElementById('copy-email-btn');
+  const emailLabel = document.getElementById('copy-email-label');
+  emailBtn?.addEventListener('click', async () => {
+    const email = emailBtn.getAttribute('data-email');
+    if (!email || !emailLabel) return;
+    try {
+      await navigator.clipboard.writeText(email);
+      emailLabel.textContent = `已复制 ${email} ✓`;
+      setTimeout(() => {
+        emailLabel.textContent = '复制邮箱';
+      }, 2200);
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+  });
+
+  // Client-side post sorting
+  const sortButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sort-mode]'));
+  const listEl = document.getElementById('recent-posts-list');
+
+  sortButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.sortMode || 'date';
+      if (!listEl) return;
+
+      sortButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-accent', active);
+        b.classList.toggle('border-accent', active);
+        b.classList.toggle('text-[var(--bg-body)]', active);
+        b.classList.toggle('font-medium', active);
+        b.classList.toggle('bg-surface', !active);
+        b.classList.toggle('border-border-strong', !active);
+        b.classList.toggle('text-fg-secondary', !active);
+      });
+
+      const items = Array.from(listEl.querySelectorAll<HTMLElement>('[data-sort-item]'));
+      items.sort((a, b) => {
+        if (mode === 'words') {
+          return Number(b.dataset.words || 0) - Number(a.dataset.words || 0);
+        }
+        if (mode === 'title') {
+          return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'zh-CN');
+        }
+        return (b.dataset.date || '').localeCompare(a.dataset.date || '');
+      });
+      items.forEach((item) => listEl.appendChild(item));
+    });
+  });
+</script>

@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroBanner from '../../components/HeroBanner.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getAllPosts, getAllTags } from '../../utils/content';
+import { withBase } from '../../utils/paths';
+
+const [posts, tags] = await Promise.all([getAllPosts(), getAllTags()]);
+const categories = ['全部', ...Array.from(new Set(posts.map((p) => p.category)))];
+
+const yearGroups = new Map<string, typeof posts>();
+for (const post of posts) {
+  const year = post.date.slice(0, 4) || '其他';
+  const group = yearGroups.get(year) || [];
+  group.push(post);
+  yearGroups.set(year, group);
+}
+const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
+  b[0].localeCompare(a[0]),
+);
+---
+
+<BaseLayout title="All Posts" description="论文精读笔记、文献综述与工程技术文章归档。">
+  <HeroBanner
+    slot="hero"
+    size="page"
+    title="All Posts"
+    subtitle="论文精读 · 文献综述 · 工程笔记"
+    tagline={`共 ${posts.length} 篇文章，按 Ctrl K 可全文检索正文与公式关键词`}
+  />
+
+  <section class="mb-8">
+    <!-- Category tabs -->
+    <div class="flex flex-wrap gap-2" role="tablist" aria-label="文章分类筛选">
+      {
+        categories.map((cat, idx) => (
+          <button
+            type="button"
+            data-blog-category={cat}
+            class:list={[
+              'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
+              idx === 0
+                ? 'border-accent bg-accent text-[var(--bg-body)]'
+                : 'border-border-strong bg-surface text-fg-secondary hover:bg-menu-hover hover:text-heading',
+            ]}
+          >
+            {cat}
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- Popular tags -->
+    {
+      tags.length > 0 && (
+        <div class="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="mr-1 text-fg-secondary">热门标签：</span>
+          {tags.slice(0, 10).map((t) => (
+            <a
+              href={withBase(`/tags/${encodeURIComponent(t.tag)}`)}
+              class="rounded-full border border-border bg-surface px-2.5 py-0.5 text-fg-secondary transition-colors hover:border-accent hover:text-accent"
+            >
+              #{t.tag} <span class="opacity-70">({t.count})</span>
+            </a>
+          ))}
+          <a href={withBase('/tags')} class="ml-1 text-link hover:text-accent hover:underline">
+            全部标签 →
+          </a>
+        </div>
+      )
+    }
+  </section>
+
+  <div class="space-y-10">
+    {
+      groupedByYear.map(([year, yearPosts]) => (
+        <section data-year-section>
+          <div class="mb-2 flex items-baseline gap-2.5 border-b border-border-strong pb-2">
+            <h2 class="font-mono text-lg font-bold text-h2">{year}</h2>
+            <span class="text-xs text-fg-secondary" data-year-count>
+              {yearPosts.length} 篇
+            </span>
+          </div>
+          <div class="divide-y divide-border">
+            {yearPosts.map((post) => (
+              <PostCard post={post} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-blog-category]'),
+  );
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-year-section]'));
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.blogCategory || '全部';
+
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('border-accent', active);
+        b.classList.toggle('bg-accent', active);
+        b.classList.toggle('text-[var(--bg-body)]', active);
+        b.classList.toggle('border-border-strong', !active);
+        b.classList.toggle('bg-surface', !active);
+        b.classList.toggle('text-fg-secondary', !active);
+      });
+
+      sections.forEach((section) => {
+        const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-post-card]'));
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const match = selected === '全部' || card.dataset.category === selected;
+          card.classList.toggle('hidden', !match);
+          if (match) visibleCount++;
+        });
+        section.classList.toggle('hidden', visibleCount === 0);
+        const countEl = section.querySelector('[data-year-count]');
+        if (countEl) countEl.textContent = `${visibleCount} 篇`;
+      });
+    });
+  });
+</script>

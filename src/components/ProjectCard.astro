@@ -1,0 +1,113 @@
+---
+import type { ProjectItem } from '../utils/content';
+import { withBase } from '../utils/paths';
+
+interface Props {
+  project: ProjectItem;
+}
+
+const { project } = Astro.props;
+---
+
+<article
+  data-project-card
+  data-category={project.category}
+  class="card-lift group flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-[var(--shadow-soft)] hover:border-accent/60 hover:bg-card-hover"
+>
+  <div>
+    <div class="flex items-center justify-between gap-2 text-xs text-fg-secondary">
+      <span class="rounded-md bg-muted-bg px-2 py-0.5 font-medium text-heading">
+        {project.category}
+      </span>
+      <span class="font-mono tabular-nums">{project.period}</span>
+    </div>
+
+    <h3 class="mt-3 text-lg font-bold tracking-tight text-heading">
+      <a
+        href={withBase(`/projects/${project.slug}`)}
+        class="transition-colors group-hover:text-accent"
+      >
+        {project.title}
+      </a>
+    </h3>
+
+    <p class="mt-2 text-sm leading-relaxed text-fg-secondary">
+      {project.tagline}
+    </p>
+
+    {
+      project.metrics.length > 0 && (
+        <ul class="mt-3.5 flex flex-wrap gap-1.5">
+          {project.metrics.map((metric) => (
+            <li class="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
+              {metric}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+
+  <div class="mt-5 border-t border-border pt-3.5">
+    <div class="flex flex-wrap gap-1.5">
+      {
+        project.stack.map((tech) => (
+          <span class="rounded border border-border bg-muted-bg px-2 py-0.5 font-mono text-[11px] text-fg-secondary">
+            {tech}
+          </span>
+        ))
+      }
+    </div>
+
+    <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium">
+      <div class="flex items-center gap-3 text-fg-secondary">
+        {
+          project.links.github && (
+            <a
+              href={project.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 transition-colors hover:text-accent"
+            >
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )
+        }
+        {
+          project.links.paper && (
+            <a
+              href={project.links.paper}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 transition-colors hover:text-accent"
+            >
+              <span>Paper</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )
+        }
+        {
+          project.links.demo && (
+            <a
+              href={project.links.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 transition-colors hover:text-accent"
+            >
+              <span>Demo</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )
+        }
+      </div>
+
+      <a
+        href={withBase(`/projects/${project.slug}`)}
+        class="text-link transition-colors hover:text-accent"
+      >
+        项目详情 →
+      </a>
+    </div>
+  </div>
+</article>

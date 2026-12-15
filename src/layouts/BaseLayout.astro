@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+import { siteConfig } from '../config/site';
+import { withBase } from '../utils/paths';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingActions from '../components/FloatingActions.astro';
+import SearchModal from '../components/SearchModal.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  wide?: boolean;
+}
+
+const { title, description = siteConfig.description, wide = false } = Astro.props;
+const pageTitle = title ? `${title} · ${siteConfig.brandTitle}` : siteConfig.title;
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <title>{pageTitle}</title>
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={siteConfig.title}
+      href={withBase('/rss.xml')}
+    />
+    <!-- Zero-FOUC theme initialization -->
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body id="top" class="bg-bg text-fg font-sans antialiased">
+    <Header currentPath={currentPath} />
+    <slot name="hero" />
+    <main
+      class:list={[
+        'mx-auto w-full flex-1 px-5 py-8 sm:px-6 sm:py-10',
+        wide ? 'max-w-6xl' : 'max-w-[820px]',
+      ]}
+    >
+      <slot />
+    </main>
+    <Footer />
+    <FloatingActions />
+    <SearchModal />
+  </body>
+</html>

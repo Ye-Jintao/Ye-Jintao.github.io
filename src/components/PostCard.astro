@@ -1,0 +1,54 @@
+---
+import type { BlogPost } from '../utils/content';
+import { withBase } from '../utils/paths';
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+---
+
+<article
+  data-post-card
+  data-category={post.category}
+  class="group py-5 first:pt-2 last:pb-2"
+>
+  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-fg-secondary">
+    <time datetime={post.date} class="font-mono tabular-nums">{post.date.replace(/-/g, '/')}</time>
+    <span aria-hidden="true">·</span>
+    <span class="rounded bg-muted-bg px-1.5 py-0.5 font-medium text-heading">
+      {post.category}
+    </span>
+    <span aria-hidden="true">·</span>
+    <span>约 {post.readingMinutes} 分钟阅读</span>
+  </div>
+
+  <h3 class="mt-2 text-lg font-semibold tracking-tight text-heading">
+    <a
+      href={withBase(`/blog/${post.slug}`)}
+      class="editorial-link"
+    >
+      {post.title}
+    </a>
+  </h3>
+
+  <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-fg-secondary">
+    {post.summary}
+  </p>
+
+  {
+    post.tags.length > 0 && (
+      <div class="mt-2.5 flex flex-wrap gap-1.5">
+        {post.tags.map((tag) => (
+          <a
+            href={withBase(`/tags/${encodeURIComponent(tag)}`)}
+            class="rounded-full bg-muted-bg px-2.5 py-0.5 text-[11px] text-fg-secondary transition-colors hover:bg-accent-soft hover:text-accent"
+          >
+            #{tag}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</article>

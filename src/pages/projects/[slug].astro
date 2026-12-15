@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroBanner from '../../components/HeroBanner.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import ProseEnhancements from '../../components/ProseEnhancements.astro';
+import { getAllProjects, type ProjectItem } from '../../utils/content';
+import { withBase } from '../../utils/paths';
+
+export async function getStaticPaths() {
+  const projects = await getAllProjects();
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: ProjectItem;
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout title={project.title} description={project.tagline} wide={true}>
+  <HeroBanner
+    slot="hero"
+    size="page"
+    title={project.title}
+    subtitle={project.tagline}
+    badge={`${project.category} · ${project.period}`}
+  >
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+      {
+        project.links.github && (
+          <a
+            href={project.links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-white/25 bg-black/25 px-3.5 py-1 text-xs font-medium text-[#faf8f5] backdrop-blur-sm transition-colors hover:border-[#f0c98a]"
+          >
+            GitHub 源码 ↗
+          </a>
+        )
+      }
+      {
+        project.links.demo && (
+          <a
+            href={project.links.demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-white/20 bg-black/20 px-3.5 py-1 text-xs text-[#faf8f5]/90 backdrop-blur-sm transition-colors hover:border-[#f0c98a]"
+          >
+            在线 Demo ↗
+          </a>
+        )
+      }
+      {
+        project.links.paper && (
+          <a
+            href={project.links.paper}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full border border-white/20 bg-black/20 px-3.5 py-1 text-xs text-[#faf8f5]/90 backdrop-blur-sm transition-colors hover:border-[#f0c98a]"
+          >
+            相关论文 ↗
+          </a>
+        )
+      }
+    </div>
+  </HeroBanner>
+
+  <div class="mx-auto max-w-6xl">
+    <div class="mb-6">
+      <a
+        href={withBase('/projects')}
+        class="inline-flex items-center gap-1 text-xs font-medium text-fg-secondary transition-colors hover:text-accent"
+      >
+        ← 返回项目列表
+      </a>
+    </div>
+
+    <div class="flex items-start gap-12">
+      <article class="min-w-0 flex-1 max-w-[750px]" data-pagefind-body>
+        <span class="sr-only" data-pagefind-meta="title">{project.title}</span>
+
+        <div class="mb-8 rounded-xl border border-border-strong bg-surface p-5 shadow-[var(--shadow-soft)]">
+          {
+            project.metrics.length > 0 && (
+              <ul class="flex flex-wrap gap-2">
+                {project.metrics.map((m) => (
+                  <li class="rounded-md bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent">
+                    {m}
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+          <div class="mt-3.5 flex flex-wrap gap-1.5 border-t border-border pt-3.5">
+            {
+              project.stack.map((tech) => (
+                <span class="rounded border border-border bg-muted-bg px-2 py-0.5 font-mono text-xs text-fg-secondary">
+                  {tech}
+                </span>
+              ))
+            }
+          </div>
+        </div>
+
+        <TableOfContents headings={project.headings} variant="mobile" />
+
+        <div class="article-prose" set:html={project.html} />
+      </article>
+
+      <TableOfContents headings={project.headings} variant="desktop" />
+    </div>
+  </div>
+
+  <ProseEnhancements />
+</BaseLayout>

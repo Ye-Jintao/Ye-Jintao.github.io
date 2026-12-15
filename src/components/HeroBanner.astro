@@ -1,0 +1,58 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  tagline?: string;
+  badge?: string;
+  size?: 'home' | 'page';
+}
+
+const { title, subtitle, tagline, badge, size = 'page' } = Astro.props;
+const isHome = size === 'home';
+---
+
+<section class:list={['site-hero', isHome ? 'site-hero--home' : 'site-hero--page']}>
+  <div class="site-hero-inner">
+    {
+      badge && (
+        <div class="mb-3 inline-flex items-center rounded-full border border-white/20 bg-black/20 px-3 py-0.5 text-xs font-medium text-[#f0c98a] backdrop-blur-sm">
+          {badge}
+        </div>
+      )
+    }
+
+    <h1
+      class:list={[
+        'site-hero-title font-extrabold',
+        isHome
+          ? 'text-[clamp(2.2rem,5.5vw,3.75rem)] leading-tight'
+          : 'text-[clamp(1.65rem,3.8vw,2.65rem)] leading-snug',
+      ]}
+    >
+      {title}
+    </h1>
+
+    {
+      subtitle && (
+        <p
+          class:list={[
+            'site-hero-sub font-serif',
+            isHome ? 'mt-3 text-[clamp(1rem,2vw,1.25rem)]' : 'mt-2.5 text-sm sm:text-base',
+          ]}
+        >
+          {subtitle}
+        </p>
+      )
+    }
+
+    {
+      tagline && (
+        <p class="site-hero-sub mx-auto mt-3 max-w-xl text-xs leading-relaxed sm:text-sm opacity-90">
+          {tagline}
+        </p>
+      )
+    }
+
+    <slot />
+  </div>
+</section>
