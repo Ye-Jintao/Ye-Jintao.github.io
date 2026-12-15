@@ -42,7 +42,7 @@ const { post, prevPost, nextPost } = Astro.props;
         <div class="mt-3.5 flex flex-wrap justify-center gap-1.5">
           {post.tags.map((tag) => (
             <a
-              href={withBase(`/tags/${encodeURIComponent(tag)}`)}
+              href={withBase(`/blog?tag=${encodeURIComponent(tag)}`)}
               class="rounded-full border border-white/20 bg-black/20 px-2.5 py-0.5 text-[11px] text-[#faf8f5]/90 backdrop-blur-sm transition-colors hover:border-[#f0c98a] hover:text-[#f0c98a]"
             >
               #{tag}
@@ -57,7 +57,10 @@ const { post, prevPost, nextPost } = Astro.props;
     <div class="mb-6 flex items-center gap-2 text-xs text-fg-secondary">
       <a href={withBase('/blog')} class="transition-colors hover:text-accent">← 返回文章列表</a>
       <span>/</span>
-      <a href={withBase('/categories')} class="transition-colors hover:text-accent">
+      <a
+        href={withBase(`/blog?category=${encodeURIComponent(post.category)}`)}
+        class="transition-colors hover:text-accent"
+      >
         {post.category}
       </a>
     </div>

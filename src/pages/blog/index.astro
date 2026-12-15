@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import HeroBanner from '../../components/HeroBanner.astro';
 import PostCard from '../../components/PostCard.astro';
 import { getAllPosts, getAllTags } from '../../utils/content';
-import { withBase } from '../../utils/paths';
 
 const [posts, tags] = await Promise.all([getAllPosts(), getAllTags()]);
 const categories = ['全部', ...Array.from(new Set(posts.map((p) => p.category)))];
@@ -26,19 +25,20 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
     size="page"
     title="All Posts"
     subtitle="论文精读 · 文献综述 · 工程笔记"
-    tagline={`共 ${posts.length} 篇文章，按 Ctrl K 可全文检索正文与公式关键词`}
+    tagline={`共 ${posts.length} 篇文章，支持按分类与标签即时筛选，或按 Ctrl K 全文检索`}
   />
 
-  <section class="mb-8">
+  <section class="mb-8 space-y-3.5">
     <!-- Category tabs -->
-    <div class="flex flex-wrap gap-2" role="tablist" aria-label="文章分类筛选">
+    <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="文章分类筛选">
+      <span class="mr-0.5 text-xs text-fg-secondary">分类：</span>
       {
         categories.map((cat, idx) => (
           <button
             type="button"
             data-blog-category={cat}
             class:list={[
-              'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
+              'rounded-md border px-3 py-1 text-xs font-medium transition-colors',
               idx === 0
                 ? 'border-accent bg-accent text-[var(--bg-body)]'
                 : 'border-border-strong bg-surface text-fg-secondary hover:bg-menu-hover hover:text-heading',
@@ -50,26 +50,38 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
       }
     </div>
 
-    <!-- Popular tags -->
+    <!-- In-page Tag filter pills -->
     {
       tags.length > 0 && (
-        <div class="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
-          <span class="mr-1 text-fg-secondary">热门标签：</span>
-          {tags.slice(0, 10).map((t) => (
-            <a
-              href={withBase(`/tags/${encodeURIComponent(t.tag)}`)}
-              class="rounded-full border border-border bg-surface px-2.5 py-0.5 text-fg-secondary transition-colors hover:border-accent hover:text-accent"
+        <div class="flex flex-wrap items-center gap-1.5 text-xs" aria-label="论文标签筛选">
+          <span class="mr-1 text-fg-secondary">标签：</span>
+          <button
+            type="button"
+            data-blog-tag="全部"
+            class="rounded-full border border-accent bg-accent px-2.5 py-0.5 text-xs font-medium text-[var(--bg-body)] transition-colors"
+          >
+            全部标签
+          </button>
+          {tags.map((t) => (
+            <button
+              type="button"
+              data-blog-tag={t.tag}
+              class="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-fg-secondary transition-colors hover:border-accent hover:text-accent"
             >
               #{t.tag} <span class="opacity-70">({t.count})</span>
-            </a>
+            </button>
           ))}
-          <a href={withBase('/tags')} class="ml-1 text-link hover:text-accent hover:underline">
-            全部标签 →
-          </a>
         </div>
       )
     }
   </section>
+
+  <p id="blog-empty-filter" class="hidden py-10 text-center text-sm text-fg-secondary">
+    当前分类与标签组合下暂无文章，
+    <button type="button" id="reset-blog-filter" class="editorial-link ml-1">
+      重置筛选
+    </button>
+  </p>
 
   <div class="space-y-10">
     {
@@ -93,37 +105,120 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
 </BaseLayout>
 
 <script>
-  const buttons = Array.from(
+  const catButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>('[data-blog-category]'),
   );
+  const tagButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-blog-tag]'),
+  );
+  const postTagChips = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-post-tag]'),
+  );
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-year-section]'));
+  const emptyNotice = document.getElementById('blog-empty-filter');
+  const resetBtn = document.getElementById('reset-blog-filter');
 
-  buttons.forEach((btn) => {
+  let selectedCategory = '全部';
+  let selectedTag = '全部';
+
+  function applyFilters() {
+    catButtons.forEach((b) => {
+      const active = (b.dataset.blogCategory || '全部') === selectedCategory;
+      b.classList.toggle('border-accent', active);
+      b.classList.toggle('bg-accent', active);
+      b.classList.toggle('text-[var(--bg-body)]', active);
+      b.classList.toggle('border-border-strong', !active);
+      b.classList.toggle('bg-surface', !active);
+      b.classList.toggle('text-fg-secondary', !active);
+    });
+
+    tagButtons.forEach((b) => {
+      const active = (b.dataset.blogTag || '全部') === selectedTag;
+      b.classList.toggle('border-accent', active);
+      b.classList.toggle('bg-accent', active);
+      b.classList.toggle('text-[var(--bg-body)]', active);
+      b.classList.toggle('font-medium', active);
+      b.classList.toggle('border-border', !active);
+      b.classList.toggle('bg-surface', !active);
+      b.classList.toggle('text-fg-secondary', !active);
+    });
+
+    postTagChips.forEach((chip) => {
+      const active = selectedTag !== '全部' && chip.dataset.postTag === selectedTag;
+      chip.classList.toggle('bg-accent-soft', active);
+      chip.classList.toggle('text-accent', active);
+      chip.classList.toggle('font-medium', active);
+      chip.classList.toggle('bg-muted-bg', !active);
+      chip.classList.toggle('text-fg-secondary', !active);
+    });
+
+    let totalVisible = 0;
+
+    sections.forEach((section) => {
+      const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-post-card]'));
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const catMatch =
+          selectedCategory === '全部' || card.dataset.category === selectedCategory;
+        let tags: string[] = [];
+        try {
+          tags = JSON.parse(card.dataset.tags || '[]');
+        } catch {}
+        const tagMatch = selectedTag === '全部' || tags.includes(selectedTag);
+        const match = catMatch && tagMatch;
+        card.classList.toggle('hidden', !match);
+        if (match) visibleCount++;
+      });
+      section.classList.toggle('hidden', visibleCount === 0);
+      const countEl = section.querySelector('[data-year-count]');
+      if (countEl) countEl.textContent = `${visibleCount} 篇`;
+      totalVisible += visibleCount;
+    });
+
+    emptyNotice?.classList.toggle('hidden', totalVisible > 0);
+  }
+
+  catButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const selected = btn.dataset.blogCategory || '全部';
-
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('border-accent', active);
-        b.classList.toggle('bg-accent', active);
-        b.classList.toggle('text-[var(--bg-body)]', active);
-        b.classList.toggle('border-border-strong', !active);
-        b.classList.toggle('bg-surface', !active);
-        b.classList.toggle('text-fg-secondary', !active);
-      });
-
-      sections.forEach((section) => {
-        const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-post-card]'));
-        let visibleCount = 0;
-        cards.forEach((card) => {
-          const match = selected === '全部' || card.dataset.category === selected;
-          card.classList.toggle('hidden', !match);
-          if (match) visibleCount++;
-        });
-        section.classList.toggle('hidden', visibleCount === 0);
-        const countEl = section.querySelector('[data-year-count]');
-        if (countEl) countEl.textContent = `${visibleCount} 篇`;
-      });
+      selectedCategory = btn.dataset.blogCategory || '全部';
+      applyFilters();
     });
   });
+
+  tagButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const clicked = btn.dataset.blogTag || '全部';
+      selectedTag = clicked === selectedTag && clicked !== '全部' ? '全部' : clicked;
+      applyFilters();
+    });
+  });
+
+  postTagChips.forEach((chip) => {
+    chip.addEventListener('click', (e) => {
+      e.preventDefault();
+      const clicked = chip.dataset.postTag || '全部';
+      selectedTag = clicked === selectedTag ? '全部' : clicked;
+      applyFilters();
+    });
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    selectedCategory = '全部';
+    selectedTag = '全部';
+    applyFilters();
+  });
+
+  // Support deep links like /blog?tag=ICMH or /blog?category=论文精读
+  const params = new URLSearchParams(window.location.search);
+  const urlCategory = params.get('category');
+  const urlTag = params.get('tag');
+  if (urlCategory && catButtons.some((b) => b.dataset.blogCategory === urlCategory)) {
+    selectedCategory = urlCategory;
+  }
+  if (urlTag && tagButtons.some((b) => b.dataset.blogTag === urlTag)) {
+    selectedTag = urlTag;
+  }
+  if (urlCategory || urlTag) {
+    applyFilters();
+  }
 </script>

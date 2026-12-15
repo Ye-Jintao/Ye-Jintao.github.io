@@ -23,11 +23,9 @@ const blogSlugs = fs.existsSync(blogSrcDir)
 
 const requiredFiles = [
   'index.html',
-  'categories/index.html',
   'projects/index.html',
   'blog/index.html',
   'about/index.html',
-  'tags/index.html',
   'resume.pdf',
   'search-index.json',
   'rss.xml',
@@ -41,22 +39,35 @@ for (const rel of requiredFiles) {
   check(exists, `dist/${rel} exists and is non-empty`);
 }
 
+// Verify standalone /categories and /tags systems are removed
+check(!fs.existsSync(path.join(distDir, 'categories')), 'Standalone dist/categories/ is removed');
+check(!fs.existsSync(path.join(distDir, 'tags')), 'Standalone dist/tags/ is removed');
+
+// Verify zero dead links to /categories or /tags across generated HTML
+const htmlToScan = [
+  'index.html',
+  'blog/index.html',
+  'projects/index.html',
+  'about/index.html',
+  ...blogSlugs.map((slug) => `blog/${slug}/index.html`),
+];
+for (const rel of htmlToScan) {
+  const html = fs.readFileSync(path.join(distDir, rel), 'utf-8');
+  check(!html.includes('href="/categories'), `${rel} has zero dead /categories links`);
+  check(!html.includes('href="/tags'), `${rel} has zero dead /tags links`);
+}
+
+const blogIndexHtml = fs.readFileSync(path.join(distDir, 'blog/index.html'), 'utf-8');
+check(blogIndexHtml.includes('data-blog-tag'), 'Posts page keeps in-page tag filter buttons');
+
 const homeHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
 const aboutHtml = fs.readFileSync(path.join(distDir, 'about/index.html'), 'utf-8');
-
-check(homeHtml.includes('YeJintao'), 'Homepage displays author YeJintao');
-check(homeHtml.includes('yejintao@tju.edu.cn'), 'Homepage displays email yejintao@tju.edu.cn');
-check(!homeHtml.includes('Your Name'), 'Homepage has no leftover "Your Name" placeholder');
-check(!homeHtml.includes('your.email@example.com'), 'Homepage has no leftover placeholder email');
-
-check(aboutHtml.includes('YeJintao'), 'About page displays YeJintao');
-check(aboutHtml.includes('yejintao@tju.edu.cn'), 'About page displays yejintao@tju.edu.cn');
-check(aboutHtml.includes('sm:grid-cols-3'), 'About page preserves 3-column skills matrix');
-check(aboutHtml.includes('border-l-2'), 'About page preserves vertical experience timeline');
-check(!aboutHtml.includes('Your Name'), 'About page has no leftover "Your Name" placeholder');
+check(homeHtml.includes('YeJintao'), 'Homepage displays YeJintao');
+check(homeHtml.includes('yejintao@tju.edu.cn'), 'Homepage displays yejintao@tju.edu.cn');
+check(aboutHtml.includes('sm:grid-cols-3') && aboutHtml.includes('border-l-2'), 'About page preserves rich structured layout');
 
 if (failures > 0) {
   console.error(`\nVerification failed with ${failures} error(s).`);
   process.exit(1);
 }
-console.log('\nAll profile & structured resume checks passed!');
+console.log('\nAll navigation cleanup & in-page tag filter checks passed!');

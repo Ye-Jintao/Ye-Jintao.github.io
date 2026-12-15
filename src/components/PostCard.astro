@@ -12,6 +12,7 @@ const { post } = Astro.props;
 <article
   data-post-card
   data-category={post.category}
+  data-tags={JSON.stringify(post.tags)}
   class="group py-5 first:pt-2 last:pb-2"
 >
   <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-fg-secondary">
@@ -25,10 +26,7 @@ const { post } = Astro.props;
   </div>
 
   <h3 class="mt-2 text-lg font-semibold tracking-tight text-heading">
-    <a
-      href={withBase(`/blog/${post.slug}`)}
-      class="editorial-link"
-    >
+    <a href={withBase(`/blog/${post.slug}`)} class="editorial-link">
       {post.title}
     </a>
   </h3>
@@ -42,7 +40,8 @@ const { post } = Astro.props;
       <div class="mt-2.5 flex flex-wrap gap-1.5">
         {post.tags.map((tag) => (
           <a
-            href={withBase(`/tags/${encodeURIComponent(tag)}`)}
+            href={withBase(`/blog?tag=${encodeURIComponent(tag)}`)}
+            data-post-tag={tag}
             class="rounded-full bg-muted-bg px-2.5 py-0.5 text-[11px] text-fg-secondary transition-colors hover:bg-accent-soft hover:text-accent"
           >
             #{tag}
