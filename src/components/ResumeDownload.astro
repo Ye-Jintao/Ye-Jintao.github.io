@@ -1,0 +1,28 @@
+---
+import { siteConfig } from '../config/site';
+import { withBase } from '../utils/paths';
+import { hasValidResumePdf } from '../utils/resume';
+
+interface Props {
+  primary?: boolean;
+}
+const { primary = false } = Astro.props;
+const url = siteConfig.links.resumePdf;
+const isExternal = /^https?:\/\//i.test(url);
+const showResume = hasValidResumePdf(url);
+---
+
+{showResume && (
+  <a
+    href={withBase(url)}
+    download={isExternal ? undefined : true}
+    target={isExternal ? '_blank' : undefined}
+    rel={isExternal ? 'noopener noreferrer' : undefined}
+    class:list={[
+      'hero-pill py-1.5',
+      primary ? 'hero-pill--primary px-4' : 'px-3.5',
+    ]}
+  >
+    下载 PDF 简历
+  </a>
+)}

@@ -44,26 +44,24 @@ const canonicalUrl = new URL(
       title={siteConfig.title}
       href={withBase('/rss.xml')}
     />
-    <!-- Critical inline canvas theme colors to prevent cross-page dark-mode flash -->
+    <!-- Select the canvas color before the main stylesheet or page content can paint. -->
     <style is:inline>
-      html { background-color: #fdfcfa; color: #2c2418; color-scheme: light; }
-      html.dark { background-color: #1c1914; color: #d8cfc2; color-scheme: dark; }
+      html { --bg-body: #fdfcfa; background-color: var(--bg-body); color-scheme: light; }
+      @media screen {
+        html.dark { --bg-body: #1c1914; color-scheme: dark; }
+      }
     </style>
-    <!-- Zero-FOUC theme initialization -->
     <script is:inline>
       (function () {
-        try {
-          const root = document.documentElement;
-          const saved = localStorage.getItem('theme');
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const isDark = saved === 'dark' || (!saved && prefersDark);
-          root.classList.toggle('dark', isDark);
-          root.style.colorScheme = isDark ? 'dark' : 'light';
-        } catch (e) {}
+        let saved;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        const dark = saved === 'dark' ||
+          (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
       })();
     </script>
   </head>
-  <body id="top" class="bg-bg text-fg font-sans antialiased">
+  <body id="top" class="font-sans antialiased">
     <Header currentPath={currentPath} />
     <slot name="hero" />
     <main

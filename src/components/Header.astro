@@ -21,10 +21,7 @@ const navItems = [
 ];
 ---
 
-<header
-  class="sticky top-0 z-40 border-b border-border backdrop-blur-md"
-  style="background-color: var(--bg-nav);"
->
+<header class="sticky top-0 z-40 border-b border-border bg-bg">
   <div class="mx-auto flex h-14 max-w-[1040px] items-center justify-between px-5 sm:px-8">
     <!-- Left Sun Emblem + Brand -->
     <div class="flex flex-1 items-center">
@@ -58,6 +55,7 @@ const navItems = [
           return (
             <a
               href={withBase(item.href)}
+              aria-current={active ? 'page' : undefined}
               class:list={[
                 'rounded-md px-4 py-1.5 text-[14.5px] transition-colors',
                 active
@@ -120,6 +118,7 @@ const navItems = [
         type="button"
         id="mobile-menu-btn"
         aria-label="打开导航菜单"
+        aria-controls="mobile-menu"
         aria-expanded="false"
         class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-strong bg-muted-bg text-fg-secondary md:hidden"
       >
@@ -143,6 +142,7 @@ const navItems = [
           return (
             <a
               href={withBase(item.href)}
+              aria-current={active ? 'page' : undefined}
               class:list={[
                 'rounded-md px-3 py-2 text-sm',
                 active
@@ -161,28 +161,72 @@ const navItems = [
 
 <script>
   const themeBtn = document.getElementById('theme-toggle-btn');
-  themeBtn?.addEventListener('click', () => {
-    const root = document.documentElement;
+  const root = document.documentElement;
+  let restoreFrame = 0;
+
+  function applyTheme(isDark: boolean) {
+    if (root.classList.contains('dark') === isDark) return;
+    cancelAnimationFrame(restoreFrame);
     root.classList.add('theme-switching');
-    const isDark = root.classList.toggle('dark');
-    root.style.colorScheme = isDark ? 'dark' : 'light';
-    try {
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    } catch {}
-    void root.offsetHeight;
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
+    root.classList.toggle('dark', isDark);
+    // Keep hover transitions off until one complete frame has painted, even on rapid clicks.
+    restoreFrame = requestAnimationFrame(() => {
+      restoreFrame = requestAnimationFrame(() => {
         root.classList.remove('theme-switching');
       });
     });
     window.dispatchEvent(new CustomEvent('themechange', { detail: { isDark } }));
+  }
+
+  themeBtn?.addEventListener('click', () => {
+    const isDark = !root.classList.contains('dark');
+    applyTheme(isDark);
+    try {
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    } catch {}
+  });
+
+  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+  function syncTheme() {
+    let saved;
+    try { saved = localStorage.getItem('theme'); } catch { return; }
+    applyTheme(saved === 'dark' || (saved !== 'light' && systemTheme.matches));
+  }
+  systemTheme.addEventListener('change', syncTheme);
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'theme' || event.key === null) syncTheme();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) syncTheme();
   });
 
   const mobileBtn = document.getElementById('mobile-menu-btn');
   const mobileMenu = document.getElementById('mobile-menu');
+  function setMenuOpen(open: boolean) {
+    mobileBtn?.setAttribute('aria-expanded', String(open));
+    mobileBtn?.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+    mobileMenu?.classList.toggle('hidden', !open);
+  }
   mobileBtn?.addEventListener('click', () => {
-    const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
-    mobileBtn.setAttribute('aria-expanded', String(!expanded));
-    mobileMenu?.classList.toggle('hidden');
+    setMenuOpen(mobileBtn.getAttribute('aria-expanded') !== 'true');
   });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobileBtn?.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false);
+      mobileBtn.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (mobileBtn?.getAttribute('aria-expanded') !== 'true') return;
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    const clickedMenuLink =
+      target instanceof Element && Boolean(mobileMenu?.contains(target) && target.closest('a'));
+    const clickedOutside = !mobileBtn.contains(target) && !mobileMenu?.contains(target);
+    if (clickedOutside || clickedMenuLink) {
+      setMenuOpen(false);
+    }
+  });
+  document.getElementById('search-modal')?.addEventListener('beforetoggle', () => setMenuOpen(false));
+  matchMedia('(min-width: 768px)').addEventListener('change', () => setMenuOpen(false));
 </script>

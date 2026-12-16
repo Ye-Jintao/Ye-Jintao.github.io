@@ -6,15 +6,13 @@ const pagefindJsUrl = withBase('/pagefind/pagefind.js');
 const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
 ---
 
-<div
+<dialog
   id="search-modal"
   data-index-url={searchIndexUrl}
   data-pagefind-url={pagefindJsUrl}
   data-base-url={baseUrl}
-  role="dialog"
-  aria-modal="true"
   aria-label="全站搜索"
-  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/55 p-4 pt-16 backdrop-blur-sm sm:pt-20"
+  class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none items-start justify-center border-0 bg-black/55 p-4 pt-16 text-fg backdrop-blur-sm open:flex sm:pt-20"
 >
   <div
     class="w-full max-w-[640px] overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl"
@@ -33,6 +31,8 @@ const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
       <input
         id="search-input"
         type="search"
+        aria-label="搜索文章与项目"
+        autofocus
         placeholder="搜索文章标题、公式关键词（如 TALEQ / LoRA / BD-rate）或项目..."
         autocomplete="off"
         class="w-full bg-transparent text-sm text-fg placeholder:text-fg-secondary focus:outline-none"
@@ -40,19 +40,20 @@ const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
       <button
         type="button"
         id="close-search-btn"
+        aria-label="关闭搜索"
         class="rounded border border-border-strong bg-muted-bg px-1.5 py-0.5 font-mono text-[11px] text-fg-secondary hover:text-heading"
       >
         ESC
       </button>
     </div>
 
-    <div id="search-results" class="max-h-[60vh] overflow-y-auto p-2">
+    <div id="search-results" aria-live="polite" class="max-h-[60vh] overflow-y-auto p-2">
       <p class="px-3 py-6 text-center text-xs text-fg-secondary">
         输入关键词开始检索文章、论文笔记与项目作品
       </p>
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
   interface FallbackItem {
@@ -66,7 +67,7 @@ const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
     contentSnippet: string;
   }
 
-  const modal = document.getElementById('search-modal');
+  const modal = document.querySelector<HTMLDialogElement>('#search-modal');
   const openBtn = document.getElementById('open-search-btn');
   const closeBtn = document.getElementById('close-search-btn');
   const input = document.getElementById('search-input') as HTMLInputElement | null;
@@ -74,7 +75,7 @@ const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
   const basePrefix = modal?.dataset.baseUrl || '';
 
   let pagefindApi: any = null;
-  let pagefindTried = false;
+  let ready: Promise<void> | undefined;
   let fallbackData: FallbackItem[] | null = null;
 
   function escapeHtml(str: string): string {
@@ -91,9 +92,8 @@ const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
     return `${basePrefix}${url}`;
   }
 
-  async function ensureSearchReady() {
-    if (!pagefindTried && modal?.dataset.pagefindUrl) {
-      pagefindTried = true;
+  async function loadSearch() {
+    if (modal?.dataset.pagefindUrl) {
       try {
         const pf = await import(/* @vite-ignore */ modal.dataset.pagefindUrl);
         await pf.init?.();
@@ -114,17 +114,12 @@ const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
   }
 
   function openModal() {
-    if (!modal) return;
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    ensureSearchReady();
-    setTimeout(() => input?.focus(), 20);
+    modal?.showModal();
+    ready ??= loadSearch();
   }
 
   function closeModal() {
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+    modal?.close();
   }
 
   openBtn?.addEventListener('click', openModal);
@@ -136,21 +131,25 @@ const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      if (modal?.classList.contains('hidden')) openModal();
-      else closeModal();
-    } else if (e.key === 'Escape' && !modal?.classList.contains('hidden')) {
+      if (modal?.open) closeModal();
+      else openModal();
+    } else if (e.key === 'Escape' && !e.isComposing && modal?.open) {
+      // Search inputs otherwise consume the first Escape to clear their value.
+      e.preventDefault();
       closeModal();
     }
   });
 
-  let searchTimer: ReturnType<typeof setTimeout> | null = null;
+  let searchTimer: number | undefined;
+  let revision = 0;
 
   input?.addEventListener('input', () => {
-    if (searchTimer) clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => runSearch(input.value.trim()), 120);
+    clearTimeout(searchTimer);
+    const request = ++revision;
+    searchTimer = window.setTimeout(() => runSearch(input.value.trim(), request), 120);
   });
 
-  async function runSearch(query: string) {
+  async function runSearch(query: string, request: number) {
     if (!resultsEl) return;
     if (!query) {
       resultsEl.innerHTML =
@@ -158,12 +157,14 @@ const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
       return;
     }
 
-    await ensureSearchReady();
+    await ready;
+    if (request !== revision) return;
 
     if (pagefindApi) {
       try {
         const search = await pagefindApi.search(query);
         const top = await Promise.all(search.results.slice(0, 8).map((r: any) => r.data()));
+        if (request !== revision) return;
         if (top.length > 0) {
           resultsEl.innerHTML = top
             .map((item: any) => {
@@ -182,6 +183,7 @@ const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
       }
     }
 
+    if (request !== revision) return;
     const q = query.toLowerCase();
     const matches = (fallbackData || [])
       .filter((item) => {

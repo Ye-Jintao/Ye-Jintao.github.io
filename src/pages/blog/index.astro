@@ -30,19 +30,15 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
 
   <section class="mb-8 space-y-3.5 rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
     <!-- Category tabs -->
-    <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="文章分类筛选">
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="文章分类筛选">
       <span class="mr-0.5 text-xs text-fg-secondary">分类：</span>
       {
         categories.map((cat, idx) => (
           <button
             type="button"
             data-blog-category={cat}
-            class:list={[
-              'rounded-md border px-3 py-1 text-xs font-medium transition-colors',
-              idx === 0
-                ? 'border-accent bg-accent text-[var(--bg-body)]'
-                : 'border-border-strong bg-surface text-fg-secondary hover:bg-menu-hover hover:text-heading',
-            ]}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class="filter-btn rounded-md px-3 py-1 text-xs"
           >
             {cat}
           </button>
@@ -53,12 +49,13 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
     <!-- In-page Tag filter pills -->
     {
       tags.length > 0 && (
-        <div class="flex flex-wrap items-center gap-1.5 text-xs" aria-label="论文标签筛选">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="论文标签筛选">
           <span class="mr-1 text-fg-secondary">标签：</span>
           <button
             type="button"
             data-blog-tag="全部"
-            class="rounded-full border border-accent bg-accent px-2.5 py-0.5 text-xs font-medium text-[var(--bg-body)] transition-colors"
+            aria-pressed="true"
+            class="filter-btn rounded-full px-2.5 py-0.5"
           >
             全部标签
           </button>
@@ -66,7 +63,8 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
             <button
               type="button"
               data-blog-tag={t.tag}
-              class="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-fg-secondary transition-colors hover:border-accent hover:text-accent"
+              aria-pressed="false"
+              class="filter-btn rounded-full px-2.5 py-0.5"
             >
               #{t.tag} <span class="opacity-70">({t.count})</span>
             </button>
@@ -126,24 +124,11 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
 
   function applyFilters() {
     catButtons.forEach((b) => {
-      const active = (b.dataset.blogCategory || '全部') === selectedCategory;
-      b.classList.toggle('border-accent', active);
-      b.classList.toggle('bg-accent', active);
-      b.classList.toggle('text-[var(--bg-body)]', active);
-      b.classList.toggle('border-border-strong', !active);
-      b.classList.toggle('bg-surface', !active);
-      b.classList.toggle('text-fg-secondary', !active);
+      b.setAttribute('aria-pressed', String(b.dataset.blogCategory === selectedCategory));
     });
 
     tagButtons.forEach((b) => {
-      const active = (b.dataset.blogTag || '全部') === selectedTag;
-      b.classList.toggle('border-accent', active);
-      b.classList.toggle('bg-accent', active);
-      b.classList.toggle('text-[var(--bg-body)]', active);
-      b.classList.toggle('font-medium', active);
-      b.classList.toggle('border-border', !active);
-      b.classList.toggle('bg-surface', !active);
-      b.classList.toggle('text-fg-secondary', !active);
+      b.setAttribute('aria-pressed', String(b.dataset.blogTag === selectedTag));
     });
 
     postTagChips.forEach((chip) => {

@@ -19,6 +19,7 @@ export interface SkillGroup {
 }
 
 export interface PublicationAwardItem {
+  draft?: boolean;
   title: string;
   venue: string;
   year: string;
@@ -79,7 +80,7 @@ export interface SiteConfig {
  * 无需修改任何 HTML / CSS 页面布局代码。
  */
 export const siteConfig: SiteConfig = {
-  title: 'YeJintao |  LIC · AI4codec个人主页',
+  title: 'YeJintao | LIC · AI4codec 个人主页',
   author: 'YeJintao',
   brandShort: 'YeJintao',
   brandTitle: 'Notes & Works',
@@ -123,11 +124,11 @@ export const siteConfig: SiteConfig = {
       org: '东软睿驰汽车技术（沈阳）有限公司 NeuSAR CP产品事业部',
       period: '2025.10 — 2026.02',
       highlights: [
-        '参与 NeuSAR CP 底层通信栈（Com / Can / Eth）等嵌入式 C 模块的研发验证，逆向梳理底层源码的跨模块依赖与分支逻辑，使用 Enterprise Architect绘制函数调用拓扑与控制流图。',
+        '参与 NeuSAR CP 底层通信栈（Com / Can / Eth）等嵌入式 C 模块的研发验证，逆向梳理底层源码的跨模块依赖与分支逻辑，使用 Enterprise Architect 绘制函数调用拓扑与控制流图。',
         '基于 VectorCAST 开展函数级白盒单元测试，通过桩函数解耦外部依赖，针对复杂条件判定、指针判空及数值边界构造测试用例，达成车规级语句/分支/MC/DC 覆盖率要求并协助验证模块逻辑正确性。',
         '参与本田汽车合作项目，负责技术需求规格文档的编写、校对与规范化版本管理，完善需求条目与技术文档的完整性及可追溯性。',
       ],
-      tags: ['Embedded C', 'VectorCAST 白盒测试', '控制流与架构梳理', '规范文档管理'],
+      tags: ['Embedded C', 'VectorCAST测试', '控制流与架构梳理', '规范文档管理'],
     },
   ],
   skills: [
@@ -143,7 +144,6 @@ export const siteConfig: SiteConfig = {
       category: '多媒体编解码',
       items: [
         '视频编解码:AVC、HEVC、VVC、AV1、AVS、AV2',
-        '图像压缩:JPEG、JPEG2000、BPG、JPEGAI',
         '端到端学习式图像压缩',
         'AI4Codec'
       ],
@@ -155,12 +155,14 @@ export const siteConfig: SiteConfig = {
   ],
   publicationsAndAwards: [
     {
+      draft: true,
       title: '（示例占位）Scalable Human-Machine Image Compression via Lightweight Latent Adaptation',
       venue: '投稿中 / 实验室技术报告',
       year: '2026',
       note: '第一作者 · 可在 src/config/site.ts 替换为真实论文发表、专利或竞赛奖项',
     },
     {
+      draft: true,
       title: '（示例占位）研究生学业一等奖学金 / 优秀科研成果奖',
       venue: 'XX 大学',
       year: '2025',

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroBanner from '../components/HeroBanner.astro';
+import ResumeDownload from '../components/ResumeDownload.astro';
 import { siteConfig } from '../config/site';
 import { getAllPosts, getAllProjects } from '../utils/content';
 import { withBase } from '../utils/paths';
@@ -67,18 +68,7 @@ const activeDays = Array.from(dateCounts.keys()).length;
         <span>在线简历 · CV</span>
         <span aria-hidden="true">→</span>
       </a>
-      {
-        siteConfig.links.resumePdf && (
-          <a
-            href={withBase(siteConfig.links.resumePdf)}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hero-pill px-3.5 py-1.5"
-          >
-            <span>下载 PDF 简历</span>
-          </a>
-        )
-      }
+      <ResumeDownload />
       {
         siteConfig.links.github && (
           <a
@@ -124,7 +114,7 @@ const activeDays = Array.from(dateCounts.keys()).length;
       <section id="pinned-section" class="mb-9">
         <div class="mb-3.5 flex items-center gap-2.5 border-b border-border-strong pb-2.5">
           <h2 class="text-xl font-bold text-h2">Pinned</h2>
-          <span class="rounded-full border border-accent/65 px-2.5 py-0.5 text-[11px] font-medium text-accent">
+          <span class="rounded-full border border-accent px-2.5 py-0.5 text-[11px] font-medium text-accent">
             置顶
           </span>
         </div>
@@ -156,16 +146,16 @@ const activeDays = Array.from(dateCounts.keys()).length;
   }
 
   <!-- Two-Column Dashboard: Selected Projects + Activity Heatmap -->
-  <section class="my-9 grid gap-5 md:grid-cols-2">
+  <section class="my-9 grid grid-cols-1 gap-5 md:grid-cols-2">
     <!-- Left Card: Selected Projects -->
     <div
-      class="card-lift flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-[var(--shadow-soft)]"
+      class="card-lift min-w-0 flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-[var(--shadow-soft)]"
     >
       <div>
-        <div class="mb-3.5 flex items-center justify-between border-b border-border pb-2.5">
+        <div class="mb-3.5 flex flex-wrap items-center justify-between gap-1 border-b border-border pb-2.5">
           <div class="flex items-center gap-2">
             <h2 class="text-base font-bold text-h2">Selected Projects</h2>
-            <span class="rounded-[3px] bg-accent/85 px-1.5 py-0.5 text-[10px] font-medium text-[var(--bg-body)]">
+            <span class="rounded-[3px] bg-accent px-1.5 py-0.5 text-[10px] font-medium text-bg">
               代表作
             </span>
           </div>
@@ -185,7 +175,7 @@ const activeDays = Array.from(dateCounts.keys()).length;
                     </span>
                     <a
                       href={withBase(`/projects/${project.slug}`)}
-                      class="editorial-link truncate text-sm font-medium"
+                      class="editorial-link min-w-0 break-words text-sm font-medium"
                     >
                       {project.title}
                     </a>
@@ -217,7 +207,7 @@ const activeDays = Array.from(dateCounts.keys()).length;
 
     <!-- Right Card: Activity Heatmap -->
     <div
-      class="card-lift flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-[var(--shadow-soft)]"
+      class="card-lift min-w-0 flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-[var(--shadow-soft)]"
     >
       <div>
         <div class="mb-3.5 flex items-center justify-between border-b border-border pb-2.5">
@@ -226,14 +216,14 @@ const activeDays = Array.from(dateCounts.keys()).length;
         </div>
 
         <div class="overflow-x-auto pb-1">
-          <div class="inline-flex gap-[3px]">
+          <div class="flex w-full max-w-[267px] gap-[3px]">
             {
               heatmapWeeks.map((week) => (
-                <div class="flex flex-col gap-[3px]">
+                <div class="flex min-w-0 flex-1 flex-col gap-[3px]">
                   {week.map((day) => (
                     <span
-                      class="heatmap-cell"
-                      tabindex="0"
+                      class="heatmap-cell !w-full"
+                      tabindex={day.count > 0 ? 0 : undefined}
                       data-level={String(day.level)}
                       data-tip={
                         day.count > 0
@@ -293,21 +283,24 @@ const activeDays = Array.from(dateCounts.keys()).length;
         <button
           type="button"
           data-sort-mode="date"
-          class="sort-btn rounded-md border border-accent bg-accent px-2.5 py-1 font-medium text-[var(--bg-body)] transition-colors"
+          aria-pressed="true"
+          class="filter-btn rounded-md px-2.5 py-1"
         >
           最新发布 ↓
         </button>
         <button
           type="button"
           data-sort-mode="words"
-          class="sort-btn rounded-md border border-border-strong bg-surface px-2.5 py-1 text-fg-secondary transition-colors hover:bg-menu-hover hover:text-heading"
+          aria-pressed="false"
+          class="filter-btn rounded-md px-2.5 py-1"
         >
           篇幅深度 ↓
         </button>
         <button
           type="button"
           data-sort-mode="title"
-          class="sort-btn rounded-md border border-border-strong bg-surface px-2.5 py-1 text-fg-secondary transition-colors hover:bg-menu-hover hover:text-heading"
+          aria-pressed="false"
+          class="filter-btn rounded-md px-2.5 py-1"
         >
           标题 ↑
         </button>
@@ -396,16 +389,7 @@ const activeDays = Array.from(dateCounts.keys()).length;
       const mode = btn.dataset.sortMode || 'date';
       if (!listEl) return;
 
-      sortButtons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('bg-accent', active);
-        b.classList.toggle('border-accent', active);
-        b.classList.toggle('text-[var(--bg-body)]', active);
-        b.classList.toggle('font-medium', active);
-        b.classList.toggle('bg-surface', !active);
-        b.classList.toggle('border-border-strong', !active);
-        b.classList.toggle('text-fg-secondary', !active);
-      });
+      sortButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
 
       const items = Array.from(listEl.querySelectorAll<HTMLElement>('[data-sort-item]'));
       items.sort((a, b) => {

@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/postbuild-pagefind.mjs",
     "preview": "astro preview",
-    "verify": "node scripts/verify-site.mjs"
+    "verify": "node scripts/verify-site.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.11",
@@ -30,5 +31,8 @@
     "shiki": "^1.29.0",
     "tailwindcss": "^3.4.17",
     "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.62.1"
   }
 }

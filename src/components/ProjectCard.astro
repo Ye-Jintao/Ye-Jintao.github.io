@@ -11,8 +11,9 @@ const { project } = Astro.props;
 
 <article
   data-project-card
+  data-project-href={withBase(`/projects/${project.slug}`)}
   data-category={project.category}
-  class="card-lift group flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-[var(--shadow-soft)] hover:border-accent/60 hover:bg-card-hover"
+  class="card-lift group relative flex cursor-pointer flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-[var(--shadow-soft)] hover:border-accent hover:bg-card-hover"
 >
   <div>
     <div class="flex items-center justify-between gap-2 text-xs text-fg-secondary">
@@ -22,14 +23,14 @@ const { project } = Astro.props;
       <span class="font-mono tabular-nums">{project.period}</span>
     </div>
 
-    <h3 class="mt-3 text-lg font-bold tracking-tight text-heading">
+    <h2 class="mt-3 text-lg font-bold tracking-tight text-heading">
       <a
         href={withBase(`/projects/${project.slug}`)}
         class="transition-colors group-hover:text-accent"
       >
         {project.title}
       </a>
-    </h3>
+    </h2>
 
     <p class="mt-2 text-sm leading-relaxed text-fg-secondary">
       {project.tagline}
@@ -60,7 +61,7 @@ const { project } = Astro.props;
     </div>
 
     <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium">
-      <div class="flex items-center gap-3 text-fg-secondary">
+      <div class="relative z-10 flex items-center gap-3 text-fg-secondary">
         {
           project.links.github && (
             <a
@@ -102,12 +103,31 @@ const { project } = Astro.props;
         }
       </div>
 
-      <a
-        href={withBase(`/projects/${project.slug}`)}
-        class="text-link transition-colors hover:text-accent"
+      <span
+        aria-hidden="true"
+        class="text-link transition-colors group-hover:text-accent"
       >
         项目详情 →
-      </a>
+      </span>
     </div>
   </div>
 </article>
+
+<script>
+  document
+    .querySelectorAll<HTMLElement>('[data-project-card][data-project-href]')
+    .forEach((card) => {
+      card.addEventListener('click', (event) => {
+        const target = event.target;
+        if (target instanceof Element && target.closest('a, button')) return;
+        if (window.getSelection()?.toString().trim()) return;
+        const href = card.dataset.projectHref;
+        if (!href) return;
+        if (event.metaKey || event.ctrlKey) {
+          window.open(href, '_blank', 'noopener');
+        } else {
+          window.location.href = href;
+        }
+      });
+    });
+</script>

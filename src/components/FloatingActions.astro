@@ -1,6 +1,7 @@
 <button
   type="button"
   id="back-to-top"
+  disabled
   aria-label="回到顶部"
   title="回到顶部"
   class="no-print pointer-events-none fixed bottom-6 right-6 z-30 inline-flex h-11 w-11 translate-y-2 items-center justify-center rounded-full border border-border-strong bg-muted-bg text-fg-secondary opacity-0 shadow-[var(--shadow-soft)] transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:text-accent"
@@ -15,6 +16,8 @@
   if (topBtn) {
     const updateVisibility = () => {
       const show = window.scrollY > 280;
+      if (topBtn.hasAttribute('disabled') === !show) return;
+      topBtn.toggleAttribute('disabled', !show);
       topBtn.classList.toggle('opacity-0', !show);
       topBtn.classList.toggle('pointer-events-none', !show);
       topBtn.classList.toggle('translate-y-2', !show);
@@ -24,7 +27,7 @@
     window.addEventListener('scroll', updateVisibility, { passive: true });
     updateVisibility();
     topBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0 });
     });
   }
 </script>

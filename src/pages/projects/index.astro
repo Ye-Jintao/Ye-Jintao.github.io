@@ -14,12 +14,12 @@ const categories = ['全部', ...Array.from(new Set(projects.map((p) => p.catego
     size="page"
     title="Projects"
     subtitle="科研评测工具链 · 算法实验框架 · 开源工程"
-    tagline="点击任意卡片可查看完整系统架构图、实验指标与工程复盘"
+    tagline="点击卡片查看项目详情、技术栈与相关链接"
   />
 
   <div
     class="mb-7 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface px-4 py-3 shadow-[var(--shadow-soft)]"
-    role="tablist"
+    role="group"
     aria-label="项目分类筛选"
   >
     <span class="mr-0.5 text-xs text-fg-secondary">分类：</span>
@@ -28,12 +28,8 @@ const categories = ['全部', ...Array.from(new Set(projects.map((p) => p.catego
         <button
           type="button"
           data-filter-category={cat}
-          class:list={[
-            'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
-            idx === 0
-              ? 'border-accent bg-accent text-[var(--bg-body)]'
-              : 'border-border-strong bg-surface text-fg-secondary hover:bg-menu-hover hover:text-heading',
-          ]}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+          class="filter-btn rounded-md px-3 py-1.5 text-xs"
         >
           {cat}
         </button>
@@ -56,15 +52,7 @@ const categories = ['全部', ...Array.from(new Set(projects.map((p) => p.catego
     btn.addEventListener('click', () => {
       const selected = btn.dataset.filterCategory || '全部';
 
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('border-accent', active);
-        b.classList.toggle('bg-accent', active);
-        b.classList.toggle('text-[var(--bg-body)]', active);
-        b.classList.toggle('border-border-strong', !active);
-        b.classList.toggle('bg-surface', !active);
-        b.classList.toggle('text-fg-secondary', !active);
-      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
 
       cards.forEach((card) => {
         const match = selected === '全部' || card.dataset.category === selected;
