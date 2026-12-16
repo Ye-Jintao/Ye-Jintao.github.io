@@ -59,12 +59,26 @@
       const targets = Array.from(
         document.querySelectorAll<HTMLElement>('.article-prose pre.mermaid'),
       );
-      for (const el of targets) {
-        const src = el.getAttribute('data-mermaid-src') || el.textContent || '';
-        el.removeAttribute('data-processed');
-        el.textContent = src;
+      const wrappers = targets
+        .map((el) => el.closest<HTMLElement>('.mermaid-wrapper'))
+        .filter((w): w is HTMLElement => Boolean(w));
+      for (const wrapper of wrappers) {
+        if (wrapper.offsetHeight > 0) {
+          wrapper.style.minHeight = `${wrapper.offsetHeight}px`;
+        }
       }
-      await mermaid.run({ nodes: targets });
+      try {
+        for (const el of targets) {
+          const src = el.getAttribute('data-mermaid-src') || el.textContent || '';
+          el.removeAttribute('data-processed');
+          el.textContent = src;
+        }
+        await mermaid.run({ nodes: targets });
+      } finally {
+        for (const wrapper of wrappers) {
+          wrapper.style.minHeight = '';
+        }
+      }
     };
 
     renderMermaid();

@@ -16,6 +16,10 @@ interface Props {
 const { title, description = siteConfig.description, wide = false } = Astro.props;
 const pageTitle = title ? `${title} · ${siteConfig.brandTitle}` : siteConfig.title;
 const currentPath = Astro.url.pathname;
+const canonicalUrl = new URL(
+  Astro.url.pathname,
+  Astro.site || 'https://ye-jintao.github.io',
+).toString();
 ---
 
 <!doctype html>
@@ -23,10 +27,15 @@ const currentPath = Astro.url.pathname;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="author" content={siteConfig.author} />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={siteConfig.title} />
     <title>{pageTitle}</title>
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link
@@ -35,17 +44,21 @@ const currentPath = Astro.url.pathname;
       title={siteConfig.title}
       href={withBase('/rss.xml')}
     />
+    <!-- Critical inline canvas theme colors to prevent cross-page dark-mode flash -->
+    <style is:inline>
+      html { background-color: #fdfcfa; color: #2c2418; color-scheme: light; }
+      html.dark { background-color: #1c1914; color: #d8cfc2; color-scheme: dark; }
+    </style>
     <!-- Zero-FOUC theme initialization -->
     <script is:inline>
       (function () {
         try {
+          const root = document.documentElement;
           const saved = localStorage.getItem('theme');
           const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
+          const isDark = saved === 'dark' || (!saved && prefersDark);
+          root.classList.toggle('dark', isDark);
+          root.style.colorScheme = isDark ? 'dark' : 'light';
         } catch (e) {}
       })();
     </script>
@@ -55,8 +68,8 @@ const currentPath = Astro.url.pathname;
     <slot name="hero" />
     <main
       class:list={[
-        'mx-auto w-full flex-1 px-5 py-8 sm:px-6 sm:py-10',
-        wide ? 'max-w-6xl' : 'max-w-[820px]',
+        'mx-auto w-full flex-1 px-5 py-8 sm:px-8 sm:py-10',
+        wide ? 'max-w-[1040px]' : 'max-w-[820px]',
       ]}
     >
       <slot />

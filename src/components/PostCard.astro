@@ -13,7 +13,7 @@ const { post } = Astro.props;
   data-post-card
   data-category={post.category}
   data-tags={JSON.stringify(post.tags)}
-  class="group py-5 first:pt-2 last:pb-2"
+  class="group py-4 sm:py-5"
 >
   <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-fg-secondary">
     <time datetime={post.date} class="font-mono tabular-nums">{post.date.replace(/-/g, '/')}</time>

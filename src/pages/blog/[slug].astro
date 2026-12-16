@@ -31,6 +31,14 @@ const { post, prevPost, nextPost } = Astro.props;
   <HeroBanner slot="hero" size="page" title={post.title} badge={post.category}>
     <div class="site-hero-sub mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs">
       <time datetime={post.date} class="font-mono tabular-nums">{post.date}</time>
+      {
+        post.updatedDate && post.updatedDate !== post.date && (
+          <>
+            <span>·</span>
+            <span>更新于 {post.updatedDate}</span>
+          </>
+        )
+      }
       <span>·</span>
       <span>约 {post.wordCount.toLocaleString()} 字</span>
       <span>·</span>
@@ -53,7 +61,7 @@ const { post, prevPost, nextPost } = Astro.props;
     }
   </HeroBanner>
 
-  <div class="mx-auto max-w-6xl">
+  <div>
     <div class="mb-6 flex items-center gap-2 text-xs text-fg-secondary">
       <a href={withBase('/blog')} class="transition-colors hover:text-accent">← 返回文章列表</a>
       <span>/</span>
@@ -65,13 +73,13 @@ const { post, prevPost, nextPost } = Astro.props;
       </a>
     </div>
 
-    <div class="flex items-start gap-12">
-      <article class="min-w-0 flex-1 max-w-[750px]" data-pagefind-body>
+    <div class="flex items-start gap-8 lg:gap-10">
+      <article class="min-w-0 flex-1" data-pagefind-body>
         <span class="sr-only" data-pagefind-meta="title">{post.title}</span>
 
         {
           post.summary && (
-            <div class="mb-8 rounded-xl border border-border-strong bg-surface p-4 text-sm leading-relaxed text-fg-secondary shadow-[var(--shadow-soft)]">
+            <div class="mb-6 rounded-xl border border-border-strong bg-surface p-4 text-sm leading-relaxed text-fg-secondary shadow-[var(--shadow-soft)]">
               <span class="mr-1.5 font-semibold text-accent">导读：</span>
               {post.summary}
             </div>
@@ -80,7 +88,9 @@ const { post, prevPost, nextPost } = Astro.props;
 
         <TableOfContents headings={post.headings} variant="mobile" />
 
-        <div class="article-prose" set:html={post.html} />
+        <div class="rounded-xl border border-border bg-surface p-6 shadow-[var(--shadow-soft)] sm:p-8">
+          <div class="article-prose" set:html={post.html} />
+        </div>
 
         <!-- Previous / Next Navigation -->
         <nav

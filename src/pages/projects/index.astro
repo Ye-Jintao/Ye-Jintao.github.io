@@ -17,7 +17,12 @@ const categories = ['全部', ...Array.from(new Set(projects.map((p) => p.catego
     tagline="点击任意卡片可查看完整系统架构图、实验指标与工程复盘"
   />
 
-  <div class="mb-7 flex flex-wrap gap-2" role="tablist" aria-label="项目分类筛选">
+  <div
+    class="mb-7 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface px-4 py-3 shadow-[var(--shadow-soft)]"
+    role="tablist"
+    aria-label="项目分类筛选"
+  >
+    <span class="mr-0.5 text-xs text-fg-secondary">分类：</span>
     {
       categories.map((cat, idx) => (
         <button

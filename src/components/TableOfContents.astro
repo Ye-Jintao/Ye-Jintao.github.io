@@ -11,7 +11,10 @@ const { headings, variant } = Astro.props;
 
 {
   headings.length > 0 && variant === 'mobile' && (
-    <details class="no-print mb-8 rounded-lg border border-border bg-surface px-4 py-3 xl:hidden">
+    <details
+      data-mobile-toc
+      class="no-print mb-6 rounded-xl border border-border bg-surface px-4 py-3 shadow-[var(--shadow-soft)] xl:hidden"
+    >
       <summary class="cursor-pointer select-none text-sm font-semibold text-fg">
         本文目录（共 {headings.length} 节）
       </summary>
@@ -34,7 +37,7 @@ const { headings, variant } = Astro.props;
 {
   headings.length > 0 && variant === 'desktop' && (
     <aside class="no-print hidden w-60 shrink-0 xl:block">
-      <div class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2">
+      <div class="sticky top-20 max-h-[calc(100vh-6.5rem)] overflow-y-auto rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-soft)]">
         <div class="text-xs font-semibold uppercase tracking-wider text-fg-muted">
           目录导航
         </div>
@@ -105,4 +108,12 @@ const { headings, variant } = Astro.props;
     headingEls.forEach((el) => observer.observe(el));
     if (headingEls[0]?.id) setActive(headingEls[0].id);
   }
+
+  // Auto-collapse mobile TOC dropdown after clicking a heading link
+  const mobileToc = document.querySelector<HTMLDetailsElement>('[data-mobile-toc]');
+  mobileToc?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      mobileToc.open = false;
+    });
+  });
 </script>

@@ -28,7 +28,7 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
     tagline={`共 ${posts.length} 篇文章，支持按分类与标签即时筛选，或按 Ctrl K 全文检索`}
   />
 
-  <section class="mb-8 space-y-3.5">
+  <section class="mb-8 space-y-3.5 rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
     <!-- Category tabs -->
     <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="文章分类筛选">
       <span class="mr-0.5 text-xs text-fg-secondary">分类：</span>
@@ -76,7 +76,10 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
     }
   </section>
 
-  <p id="blog-empty-filter" class="hidden py-10 text-center text-sm text-fg-secondary">
+  <p
+    id="blog-empty-filter"
+    class="hidden rounded-xl border border-border bg-surface py-10 text-center text-sm text-fg-secondary shadow-[var(--shadow-soft)]"
+  >
     当前分类与标签组合下暂无文章，
     <button type="button" id="reset-blog-filter" class="editorial-link ml-1">
       重置筛选
@@ -93,7 +96,7 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
               {yearPosts.length} 篇
             </span>
           </div>
-          <div class="divide-y divide-border">
+          <div class="divide-y divide-border rounded-xl border border-border bg-surface px-5 shadow-[var(--shadow-soft)]">
             {yearPosts.map((post) => (
               <PostCard post={post} />
             ))}
@@ -178,10 +181,22 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
     emptyNotice?.classList.toggle('hidden', totalVisible > 0);
   }
 
+  function syncUrlFromFilters() {
+    const nextParams = new URLSearchParams();
+    if (selectedCategory !== '全部') nextParams.set('category', selectedCategory);
+    if (selectedTag !== '全部') nextParams.set('tag', selectedTag);
+    const qs = nextParams.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    try {
+      window.history.replaceState(null, '', nextUrl);
+    } catch {}
+  }
+
   catButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       selectedCategory = btn.dataset.blogCategory || '全部';
       applyFilters();
+      syncUrlFromFilters();
     });
   });
 
@@ -190,6 +205,7 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
       const clicked = btn.dataset.blogTag || '全部';
       selectedTag = clicked === selectedTag && clicked !== '全部' ? '全部' : clicked;
       applyFilters();
+      syncUrlFromFilters();
     });
   });
 
@@ -199,6 +215,7 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
       const clicked = chip.dataset.postTag || '全部';
       selectedTag = clicked === selectedTag ? '全部' : clicked;
       applyFilters();
+      syncUrlFromFilters();
     });
   });
 
@@ -206,6 +223,7 @@ const groupedByYear = Array.from(yearGroups.entries()).sort((a, b) =>
     selectedCategory = '全部';
     selectedTag = '全部';
     applyFilters();
+    syncUrlFromFilters();
   });
 
   // Support deep links like /blog?tag=ICMH or /blog?category=论文精读

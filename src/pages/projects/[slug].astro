@@ -69,7 +69,7 @@ const { project } = Astro.props;
     </div>
   </HeroBanner>
 
-  <div class="mx-auto max-w-6xl">
+  <div>
     <div class="mb-6">
       <a
         href={withBase('/projects')}
@@ -79,11 +79,11 @@ const { project } = Astro.props;
       </a>
     </div>
 
-    <div class="flex items-start gap-12">
-      <article class="min-w-0 flex-1 max-w-[750px]" data-pagefind-body>
+    <div class="flex items-start gap-8 lg:gap-10">
+      <article class="min-w-0 flex-1" data-pagefind-body>
         <span class="sr-only" data-pagefind-meta="title">{project.title}</span>
 
-        <div class="mb-8 rounded-xl border border-border-strong bg-surface p-5 shadow-[var(--shadow-soft)]">
+        <div class="mb-6 rounded-xl border border-border-strong bg-surface p-5 shadow-[var(--shadow-soft)]">
           {
             project.metrics.length > 0 && (
               <ul class="flex flex-wrap gap-2">
@@ -108,7 +108,9 @@ const { project } = Astro.props;
 
         <TableOfContents headings={project.headings} variant="mobile" />
 
-        <div class="article-prose" set:html={project.html} />
+        <div class="rounded-xl border border-border bg-surface p-6 shadow-[var(--shadow-soft)] sm:p-8">
+          <div class="article-prose" set:html={project.html} />
+        </div>
       </article>
 
       <TableOfContents headings={project.headings} variant="desktop" />

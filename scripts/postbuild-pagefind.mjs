@@ -7,6 +7,9 @@ const distPagefind = path.join(distDir, 'pagefind');
 const publicPagefind = path.resolve('public', 'pagefind');
 
 console.log('[pagefind] Indexing static site in dist/ ...');
+if (fs.existsSync(distPagefind)) {
+  fs.rmSync(distPagefind, { recursive: true, force: true });
+}
 execSync('npx pagefind --site dist', { stdio: 'inherit' });
 
 if (fs.existsSync(distPagefind)) {

@@ -79,7 +79,7 @@ export interface SiteConfig {
  * 无需修改任何 HTML / CSS 页面布局代码。
  */
 export const siteConfig: SiteConfig = {
-  title: 'YeJintao | 计算机视觉 · 神经图像压缩个人主页',
+  title: 'YeJintao |  LIC · AI4codec个人主页',
   author: 'YeJintao',
   brandShort: 'YeJintao',
   brandTitle: 'Notes & Works',
@@ -95,7 +95,7 @@ export const siteConfig: SiteConfig = {
     'YeJintao 的个人技术博客、代表项目作品集与在线简历，涵盖人机视觉图像压缩、计算机视觉算法研究与工程实践。',
   jobStatus: {
     enabled: true,
-    text: '正在关注 2027 计算机视觉 / 多媒体算法研发岗位',
+    text: '正在关注 2028 视频编解码算法研发实习岗位',
   },
   links: {
     github: 'https://github.com/Ye-Jintao',
@@ -105,65 +105,52 @@ export const siteConfig: SiteConfig = {
   },
   education: [
     {
-      school: 'XX 大学（示例，可在 src/config/site.ts 替换为真实院校）',
-      degree: '计算机科学与技术 / 电子信息 · 硕士（在读）',
-      period: '2024.09 — 2027.06',
+      school: '天津大学',
+      degree: '信息与通信工程 · 硕士（在读）',
+      period: '2026.09 — 2029.06',
       details: '研究方向：面向人机视觉的神经图像压缩（ICMH）、分层可扩展编码与多任务视觉表征。',
     },
     {
-      school: 'XX 大学（示例）',
-      degree: '计算机科学与技术 · 本科',
-      period: '2020.09 — 2024.06',
-      details: '主修数据结构与算法、数字图像处理、机器学习、计算机系统与并行计算。',
+      school: '东北大学',
+      degree: '通信工程 · 本科',
+      period: '2022.09 — 2026.06',
+      details: '主修数据结构与算法、C/C++ 编程、信息论、数字信号处理、通信原理。',
     },
   ],
   experience: [
     {
-      role: '神经图像压缩与人机协同视觉研究',
-      org: 'XX 实验室（示例经历，可替换为真实课题组或实习单位）',
-      period: '2024.09 — 至今',
+      role: '见习软件工程师',
+      org: '东软睿驰汽车技术（沈阳）有限公司 NeuSAR CP产品事业部',
+      period: '2025.10 — 2026.02',
       highlights: [
-        '系统梳理并复现 Cheng2020-Attn、ELIC、COOL-CHIC 等主流神经图像编解码基座，搭建统一的多任务（COCO 目标检测 / 实例分割 + Kodak 人眼重建）BD-rate 归因评测流程。',
-        '研究冻结主干下的轻量化参数适配（LoRA / 嵌入式量化步长预测）与分层码流对齐机制，在严格控制新增参数量与编解码延迟的前提下显著降低机器视觉任务码率开销。',
-        '持续输出高密度论文精读笔记与数值推导校验文档，沉淀可复用的实验脚本与可视化对比工具。',
+        '参与 NeuSAR CP 底层通信栈（Com / Can / Eth）等嵌入式 C 模块的研发验证，逆向梳理底层源码的跨模块依赖与分支逻辑，使用 Enterprise Architect绘制函数调用拓扑与控制流图。',
+        '基于 VectorCAST 开展函数级白盒单元测试，通过桩函数解耦外部依赖，针对复杂条件判定、指针判空及数值边界构造测试用例，达成车规级语句/分支/MC/DC 覆盖率要求并协助验证模块逻辑正确性。',
+        '参与本田汽车合作项目，负责技术需求规格文档的编写、校对与规范化版本管理，完善需求条目与技术文档的完整性及可追溯性。',
       ],
-      tags: ['PyTorch', 'CompressAI', 'ICMH', '目标检测/分割', 'BD-rate'],
-    },
-    {
-      role: '计算机视觉算法实习生（示例）',
-      org: 'XX 科技研发团队',
-      period: '2025.06 — 2025.09',
-      highlights: [
-        '负责端侧图像前处理与模型量化压缩调研，将推理显存占用降低 32% 并保持核心检测指标 mAP 波动小于 0.3%。',
-        '编写自动化评测与数据看板脚本，将多版本模型横向对比与回归测试周期从天级缩短至小时级。',
-      ],
-      tags: ['Python', 'ONNX / TensorRT', '模型量化', '工程评测'],
+      tags: ['Embedded C', 'VectorCAST 白盒测试', '控制流与架构梳理', '规范文档管理'],
     },
   ],
   skills: [
     {
       category: '视觉算法与深度学习',
       items: [
-        'PyTorch',
-        '神经图像压缩 (LIC / ICMH)',
-        '目标检测与实例分割 (Detectron2 / MMDetection)',
-        '参数高效微调 (LoRA / Adapter)',
-        '扩散模型与感知优化',
+        'VAE / Transformer / Diffusion',
+        '分层可扩展编码',
+        '轻量化参数适配 (LoRA / Adapter)',
       ],
     },
     {
-      category: '图像编解码与多媒体',
+      category: '多媒体编解码',
       items: [
-        'CompressAI',
-        '熵编码与上下文建模',
-        'VVC / VTM 锚点对比',
-        'BD-rate / PSNR / MS-SSIM / LPIPS',
-        'INR (COOL-CHIC)',
+        '视频编解码:AVC、HEVC、VVC、AV1、AVS、AV2',
+        '图像压缩:JPEG、JPEG2000、BPG、JPEGAI',
+        '端到端学习式图像压缩',
+        'AI4Codec'
       ],
     },
     {
       category: '编程语言与工程工具',
-      items: ['Python', 'C / C++', 'TypeScript / Astro', 'Linux / Shell', 'Git', 'LaTeX / Markdown'],
+      items: ['Python', 'C / C++', 'Linux / Shell', 'Git','Codex / Antigravity / DSH'],
     },
   ],
   publicationsAndAwards: [
